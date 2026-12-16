@@ -1,7 +1,7 @@
 # Capitolo 8: Stallo dei Processi (Deadlocks)
 
 ## 8.1 Modello di Sistema (System Model)
-Un sistema di calcolo è costituito da un numero finito di risorse distribuite tra diversi thread (o processi) concorrenti in competizione per il loro possesso. Le risorse si suddividono in **tipi di risorse** (o classi) \\(R_1, R_2, \dots, R_m\\), ciascuna composta da un numero \\(W_i \ge 1\\) di istanze identiche ed equivalenti. 
+Un sistema di calcolo è costituito da un numero finito di risorse distribuite tra diversi thread (o processi) concorrenti in competizione per il loro possesso. Le risorse si suddividono in **tipi di risorse** (o classi) $R_1, R_2, \dots, R_m$, ciascuna composta da un numero $W_i \ge 1$ di istanze identiche ed equivalenti. 
 * Esempi di tipi di risorsa fisici comprendono cicli di CPU, memoria centrale, interfacce di rete e lettori DVD.
 * Esempi di tipi di risorsa logici comprendono file, semafori, variabili di condizione e **lock di mutua esclusione** (mutex lock).
 
@@ -78,18 +78,18 @@ Uno stallo può verificarsi all'interno di un sistema se e solo se sussistono **
 1. **Mutua esclusione** (**Mutual exclusion**): almeno una risorsa deve essere non condivisibile; un solo thread alla volta può utilizzarla.
 2. **Possesso e attesa** (**Hold and wait**): un thread deve detenere attualmente almeno una risorsa e contemporaneamente trovarsi in attesa di acquisire ulteriori risorse assegnate ad altri thread.
 3. **Assenza di prelazione** (**No preemption**): le risorse non possono essere sottratte forzatamente; possono essere rilasciate solo in modo volontario dal thread che le possiede, dopo il completamento del proprio task.
-4. **Attesa circolare** (**Circular wait**): deve esistere un insieme ordinato di thread in attesa \\(\{T_0, T_1, \dots, T_n\}\\) tale che \\(T_0\\) attende una risorsa posseduta da \\(T_1\\), \\(T_1\\) attende una risorsa posseduta da \\(T_2\\), ..., \\(T_{n-1}\\) attende una risorsa posseduta da \\(T_n\\), e \\(T_n\\) attende una risorsa posseduta da \\(T_0\\).
+4. **Attesa circolare** (**Circular wait**): deve esistere un insieme ordinato di thread in attesa $\{T_0, T_1, \dots, T_n\}$ tale che $T_0$ attende una risorsa posseduta da $T_1$, $T_1$ attende una risorsa posseduta da $T_2$, ..., $T_{n-1}$ attende una risorsa posseduta da $T_n$, e $T_n$ attende una risorsa posseduta da $T_0$.
 
 *[NOTA: L'attesa circolare implica la condizione di possesso e attesa, rendendo le quattro condizioni non del tutto indipendenti tra loro; tuttavia, l'analisi separata di ciascuna è indispensabile per progettare strategie di prevenzione mirate.]*
 
 ### 8.3.2 Grafo di Assegnazione delle Risorse (Resource-Allocation Graph, RAG)
-Le situazioni di stallo possono essere formalizzate tramite un grafo orientato \\(G = (V, E)\\):
-* L'insieme dei vertici \\(V\\) è partizionato in due insiemi disgiunti:
-  * \\(T = \{T_1, T_2, \dots, T_n\}\\): insieme dei nodi thread/processi (rappresentati graficamente come cerchi).
-  * \\(R = \{R_1, R_2, \dots, R_m\}\\): insieme dei nodi classe di risorsa (rappresentati graficamente come rettangoli contenenti tanti punti quanti sono le istanze disponibili).
-* L'insieme degli archi orientati \\(E\\) si distingue in:
-  * **Arco di richiesta** (**request edge**): \\(T_i \to R_j\\), diretto dal thread al tipo di risorsa, indicante che \\(T_i\\) ha richiesto un'istanza di \\(R_j\\) ed è attualmente in attesa.
-  * **Arco di assegnazione** (**assignment edge**): \\(R_j \to T_i\\), diretto da un punto istanza interno a \\(R_j\\) verso il thread \\(T_i\\), indicante che l'istanza è stata allocata a \\(T_i\\).
+Le situazioni di stallo possono essere formalizzate tramite un grafo orientato $G = (V, E)$:
+* L'insieme dei vertici $V$ è partizionato in due insiemi disgiunti:
+  * $T = \{T_1, T_2, \dots, T_n\}$: insieme dei nodi thread/processi (rappresentati graficamente come cerchi).
+  * $R = \{R_1, R_2, \dots, R_m\}$: insieme dei nodi classe di risorsa (rappresentati graficamente come rettangoli contenenti tanti punti quanti sono le istanze disponibili).
+* L'insieme degli archi orientati $E$ si distingue in:
+  * **Arco di richiesta** (**request edge**): $T_i \to R_j$, diretto dal thread al tipo di risorsa, indicante che $T_i$ ha richiesto un'istanza di $R_j$ ed è attualmente in attesa.
+  * **Arco di assegnazione** (**assignment edge**): $R_j \to T_i$, diretto da un punto istanza interno a $R_j$ verso il thread $T_i$, indicante che l'istanza è stata allocata a $T_i$.
 
 #### Teoremi Fondamentali del Grafo di Assegnazione
 * **Assenza di cicli**: se il grafo non contiene cicli, il sistema **non si trova** in una situazione di stallo.
@@ -135,10 +135,10 @@ Per negare l'assenza di prelazione si applicano protocolli di rilascio forzato:
 
 ### 8.5.4 Attesa Circolare (Circular Wait)
 È l'unica tecnica di prevenzione realmente pratica ed efficace per le risorse di sincronizzazione.
-* **Meccanismo formale**: si impone un ordinamento totale su tutti i tipi di risorsa \\(R = \{R_1, R_2, \dots, R_m\}\\) attraverso una funzione iniettiva \\(F: R \to \mathbb{N}\\) che assegna un numero naturale univoco a ciascuna classe di risorsa.
+* **Meccanismo formale**: si impone un ordinamento totale su tutti i tipi di risorsa $R = \{R_1, R_2, \dots, R_m\}$ attraverso una funzione iniettiva $F: R \to \mathbb{N}$ che assegna un numero naturale univoco a ciascuna classe di risorsa.
 * **Protocollo d'accesso**:
-  * Un thread può richiedere inizialmente una qualsiasi risorsa \\(R_i\\). Successivamente, può richiedere un'ulteriore risorsa \\(R_j\\) **se e solo se** \\(F(R_j) > F(R_i)\\).
-  * In alternativa, prima di richiedere \\(R_j\\), il thread deve rilasciare tutte le risorse \\(R_k\\) tali che \\(F(R_k) \ge F(R_j)\\).
+  * Un thread può richiedere inizialmente una qualsiasi risorsa $R_i$. Successivamente, può richiedere un'ulteriore risorsa $R_j$ **se e solo se** $F(R_j) > F(R_i)$.
+  * In alternativa, prima di richiedere $R_j$, il thread deve rilasciare tutte le risorse $R_k$ tali che $F(R_k) \ge F(R_j)$.
   * Richieste multiple dello stesso tipo devono essere avanzate in un'unica chiamata atomica.
 
 #### Dimostrazione per Assurdo
@@ -174,7 +174,7 @@ A differenza della prevenzione, l'evitamento non impone restrizioni a priori sui
 Uno stato del sistema è definito **sicuro** (**safe state**) se esiste una **sequenza sicura** (**safe sequence**) di processi $\langle T_0, T_1, \dots, T_{n-1} \rangle$ tale che, per ciascun $T_i$, le risorse che esso può ancora richiedere possono essere soddisfatte impiegando:
 $$\text{Risorse Attualmente Disponibili} + \sum_{j < i} \text{Risorse Assegnate a } T_j$$
 
-Se le risorse per $T_i$ non sono immediatamente disponibili, $T_i$ può attendere che tutti i processi precedenti $T_j$ (\\(j < i\\)) completino l'esecuzione e rilascino le proprie risorse.
+Se le risorse per $T_i$ non sono immediatamente disponibili, $T_i$ può attendere che tutti i processi precedenti $T_j$ ($j < i$) completino l'esecuzione e rilascino le proprie risorse.
 
 #### Relazione tra Stati Sicuri, Non Sicuri e Stallo
 * Se il sistema è in uno **stato sicuro**, non possono verificarsi situazioni di stallo.
@@ -196,10 +196,10 @@ Se le risorse per $T_i$ non sono immediatamente disponibili, $T_i$ può attender
 
 #### Esempio a Singolo Tipo di Risorsa
 Si consideri un sistema con 12 risorse identiche e 3 processi:
-* \\(T_0\\): Richiesta Massima = 10, Istanze Assegnate = 5, Necessità Residua = 5.
-* \\(T_1\\): Richiesta Massima = 4, Istanze Assegnate = 2, Necessità Residua = 2.
-* \\(T_2\\): Richiesta Massima = 9, Istanze Assegnate = 2, Necessità Residua = 7.
-* Risorse assegnate = \\(5 + 2 + 2 = 9\\). Risorse disponibili = \\(12 - 9 = 3\\).
+* $T_0$: Richiesta Massima = 10, Istanze Assegnate = 5, Necessità Residua = 5.
+* $T_1$: Richiesta Massima = 4, Istanze Assegnate = 2, Necessità Residua = 2.
+* $T_2$: Richiesta Massima = 9, Istanze Assegnate = 2, Necessità Residua = 7.
+* Risorse assegnate = $5 + 2 + 2 = 9$. Risorse disponibili = $12 - 9 = 3$.
 
 Lo stato iniziale è sicuro con sequenza sicura $\langle T_1, T_0, T_2 \rangle$:
 1. $T_1$ richiede al più 2 istanze; le 3 disponibili bastano. $T_1$ termina e rilascia 2 istanze (disponibili = 5).
@@ -210,22 +210,22 @@ Se all'istante $t_1$ il processo $T_2$ richiede e ottiene 1 risorsa aggiuntiva, 
 
 ### 8.6.2 Algoritmo con Grafo di Assegnazione delle Risorse (Singola Istanza)
 Applicabile quando ogni tipo di risorsa dispone di una singola istanza.
-* **Arco di rivendicazione** (**claim edge**): \\(T_i \to R_j\\), rappresentato con linea tratteggiata, indica che il thread \\(T_i\\) potrà richiedere la risorsa \\(R_j\\) in un momento futuro. Tutti gli archi di rivendicazione devono essere dichiarati a priori.
+* **Arco di rivendicazione** (**claim edge**): $T_i \to R_j$, rappresentato con linea tratteggiata, indica che il thread $T_i$ potrà richiedere la risorsa $R_j$ in un momento futuro. Tutti gli archi di rivendicazione devono essere dichiarati a priori.
 * **Dinamica degli archi**:
-  * Quando \\(T_i\\) richiede \\(R_j\\), l'arco tratteggiato di rivendicazione \\(T_i \to R_j\\) diventa un arco continuo di richiesta \\(T_i \to R_j\\).
-  * Se la richiesta è accolta, l'arco \\(T_i \to R_j\\) si converte in arco di assegnazione \\(R_j \to T_i\\).
-  * Quando la risorsa viene rilasciata da \\(T_i\\), \\(R_j \to T_i\\) si riconverte in arco di rivendicazione tratteggiato \\(T_i \to R_j\\).
-* **Criterio di assegnazione**: la richiesta \\(T_i \to R_j\\) viene soddisfatta solo se la trasformazione dell'arco in \\(R_j \to T_i\\) **non genera alcun ciclo** nel grafo. La presenza di un ciclo indica il passaggio a uno stato non sicuro.
-* **Complessità temporale**: la verifica dell'assenza di cicli richiede un costo computazionale pari a \\(O(n^2)\\), dove \\(n\\) è il numero di thread.
+  * Quando $T_i$ richiede $R_j$, l'arco tratteggiato di rivendicazione $T_i \to R_j$ diventa un arco continuo di richiesta $T_i \to R_j$.
+  * Se la richiesta è accolta, l'arco $T_i \to R_j$ si converte in arco di assegnazione $R_j \to T_i$.
+  * Quando la risorsa viene rilasciata da $T_i$, $R_j \to T_i$ si riconverte in arco di rivendicazione tratteggiato $T_i \to R_j$.
+* **Criterio di assegnazione**: la richiesta $T_i \to R_j$ viene soddisfatta solo se la trasformazione dell'arco in $R_j \to T_i$ **non genera alcun ciclo** nel grafo. La presenza di un ciclo indica il passaggio a uno stato non sicuro.
+* **Complessità temporale**: la verifica dell'assenza di cicli richiede un costo computazionale pari a $O(n^2)$, dove $n$ è il numero di thread.
 
 ### 8.6.3 Algoritmo del Banchiere (Banker's Algorithm)
 Ideato da Dijkstra per sistemi con risorse ad istanze multiple. Il nome deriva dall'analogia con una banca che non assegna mai il denaro disponibile in modo tale da non poter più soddisfare le linee di credito massime dei clienti.
 
 #### Strutture Dati (per $n$ thread e $m$ tipi di risorse)
-* `Available` (`Disponibili`): vettore di dimensione \\(m\\). Se \\(\text{Available}[j] = k\\), vi sono \\(k\\) istanze disponibili del tipo di risorsa \\(R_j\\).
-* `Max` (`Massimo`): matrice \\(n \times m\\). Se \\(\text{Max}[i, j] = k\\), il thread \\(T_i\\) può richiedere al massimo \\(k\\) istanze di \\(R_j\\).
-* `Allocation` (`Assegnate`): matrice \\(n \times m\\). Se \\(\text{Allocation}[i, j] = k\\), al thread \\(T_i\\) sono correntemente assegnate \\(k\\) istanze di \\(R_j\\).
-* `Need` (`Necessità`): matrice \\(n \times m\\). Se \\(\text{Need}[i, j] = k\\), \\(T_i\\) necessita di ulteriori \\(k\\) istanze di \\(R_j\\) per completare il proprio compito:
+* `Available` (`Disponibili`): vettore di dimensione $m$. Se $\text{Available}[j] = k$, vi sono $k$ istanze disponibili del tipo di risorsa $R_j$.
+* `Max` (`Massimo`): matrice $n \times m$. Se $\text{Max}[i, j] = k$, il thread $T_i$ può richiedere al massimo $k$ istanze di $R_j$.
+* `Allocation` (`Assegnate`): matrice $n \times m$. Se $\text{Allocation}[i, j] = k$, al thread $T_i$ sono correntemente assegnate $k$ istanze di $R_j$.
+* `Need` (`Necessità`): matrice $n \times m$. Se $\text{Need}[i, j] = k$, $T_i$ necessita di ulteriori $k$ istanze di $R_j$ per completare il proprio compito:
 $$\text{Need}[i, j] = \text{Max}[i, j] - \text{Allocation}[i, j]$$
 
 *Notazione vettoriale*: $X \le Y \iff X[k] \le Y[k], \; \forall k \in \{1, \dots, m\}$.
@@ -236,15 +236,15 @@ Determina se lo stato attuale del sistema è sicuro:
    $$\text{Work} = \text{Available}$$
    $$\text{Finish}[i] = \text{false}, \quad \forall i \in \{0, 1, \dots, n-1\}$$
 2. Cerca un indice $i$ tale che valgano simultaneamente:
-   * a) \\(\text{Finish}[i] == \text{false}\\)
-   * b) \\(\text{Need}_i \le \text{Work}\\)
+   * a) $\text{Finish}[i] == \text{false}$
+   * b) $\text{Need}_i \le \text{Work}$
    Se non esiste alcun indice $i$, procedi al passo 4.
 3. Simula il completamento del processo $T_i$:
    $$\text{Work} = \text{Work} + \text{Allocation}_i$$
    $$\text{Finish}[i] = \text{true}$$
    Torna al passo 2.
 4. Se $\text{Finish}[i] == \text{true}$ per ogni $i$, allora il sistema si trova in uno **stato sicuro**.
-* **Complessità computazionale**: l'algoritmo richiede un ordine di operazioni pari a \\(O(m \times n^2)\\).
+* **Complessità computazionale**: l'algoritmo richiede un ordine di operazioni pari a $O(m \times n^2)$.
 
 #### 8.6.3.2 Algoritmo di Richiesta delle Risorse (Resource-Request Algorithm)
 Valuta l'accoglibilità di un vettore di richiesta $\text{Request}_i$ avanzato dal thread $T_i$:
@@ -255,21 +255,21 @@ Valuta l'accoglibilità di un vettore di richiesta $\text{Request}_i$ avanzato d
    $$\text{Allocation}_i = \text{Allocation}_i + \text{Request}_i$$
    $$\text{Need}_i = \text{Need}_i - \text{Request}_i$$
 4. Esegui il *Safety Algorithm* sullo stato modificato:
-   * Se il nuovo stato è sicuro, le risorse vengono **effettivamente assegnate** a \\(T_i\\).
-   * Se il nuovo stato è non sicuro, \\(T_i\\) viene messo in attesa e lo stato precedente di assegnazione viene integralmente ripristinato.
+   * Se il nuovo stato è sicuro, le risorse vengono **effettivamente assegnate** a $T_i$.
+   * Se il nuovo stato è non sicuro, $T_i$ viene messo in attesa e lo stato precedente di assegnazione viene integralmente ripristinato.
 
 #### 8.6.3.3 Esempio Completo del Banchiere
-Si consideri un sistema con 5 processi (\\(P_0, P_1, P_2, P_3, P_4\\)) e 3 tipi di risorse: $A$ (10 istanze), $B$ (5 istanze), $C$ (7 istanze).
+Si consideri un sistema con 5 processi ($P_0, P_1, P_2, P_3, P_4$) e 3 tipi di risorse: $A$ (10 istanze), $B$ (5 istanze), $C$ (7 istanze).
 
 **Snapshot allo stato iniziale $T_0$**:
 
-| Processo | Allocation (\\(A, B, C\\)) | Max (\\(A, B, C\\)) | Available (\\(A, B, C\\)) | Need (\\(A, B, C\\)) |
+| Processo | Allocation ($A, B, C$) | Max ($A, B, C$) | Available ($A, B, C$) | Need ($A, B, C$) |
 | :---: | :---: | :---: | :---: | :---: |
-| \\(P_0\\) | 0 1 0 | 7 5 3 | **3 3 2** | 7 4 3 |
-| \\(P_1\\) | 2 0 0 | 3 2 2 | | 1 2 2 |
-| \\(P_2\\) | 3 0 2 | 9 0 2 | | 6 0 0 |
-| \\(P_3\\) | 2 1 1 | 2 2 2 | | 0 1 1 |
-| \\(P_4\\) | 0 0 2 | 4 3 3 | | 4 3 1 |
+| $P_0$ | 0 1 0 | 7 5 3 | **3 3 2** | 7 4 3 |
+| $P_1$ | 2 0 0 | 3 2 2 | | 1 2 2 |
+| $P_2$ | 3 0 2 | 9 0 2 | | 6 0 0 |
+| $P_3$ | 2 1 1 | 2 2 2 | | 0 1 1 |
+| $P_4$ | 0 0 2 | 4 3 3 | | 4 3 1 |
 
 * Esecuzione del Safety Algorithm:
   1. $\text{Need}_1 = (1, 2, 2) \le \text{Work}(3, 3, 2) \implies \text{Work} = (3, 3, 2) + (2, 0, 0) = (5, 3, 2)$, $\text{Finish} = \text{true}$.
@@ -279,17 +279,17 @@ Si consideri un sistema con 5 processi (\\(P_0, P_1, P_2, P_3, P_4\\)) e 3 tipi 
   5. $\text{Need}_0 = (7, 4, 3) \le \text{Work}(10, 4, 7) \implies \text{Work} = (10, 4, 7) + (0, 1, 0) = (10, 5, 7)$, $\text{Finish} = \text{true}$.
   La sequenza sicura $\langle P_1, P_3, P_4, P_2, P_0 \rangle$ dimostra che lo stato è **sicuro**.
 
-* **Richiesta di \\(P_1 = (1, 0, 2)\\)**:
+* **Richiesta di $P_1 = (1, 0, 2)$**:
   1. $(1, 0, 2) \le \text{Need}_1(1, 2, 2)$ (Vero).
   2. $(1, 0, 2) \le \text{Available}(3, 3, 2)$ (Vero).
   3. Stato simulato:
-     * \\(\text{Available} = (3, 3, 2) - (1, 0, 2) = (2, 3, 0)\\)
-     * \\(\text{Allocation}_1 = (2, 0, 0) + (1, 0, 2) = (3, 0, 2)\\)
-     * \\(\text{Need}_1 = (1, 2, 2) - (1, 0, 2) = (0, 2, 0)\\)
+     * $\text{Available} = (3, 3, 2) - (1, 0, 2) = (2, 3, 0)$
+     * $\text{Allocation}_1 = (2, 0, 0) + (1, 0, 2) = (3, 0, 2)$
+     * $\text{Need}_1 = (1, 2, 2) - (1, 0, 2) = (0, 2, 0)$
   4. Il test di sicurezza identifica la sequenza sicura $\langle P_1, P_3, P_4, P_0, P_2 \rangle$. La richiesta viene **accolta immediatamente**.
 * **Richieste successive**:
-  * Richiesta di \\(P_4 = (3, 3, 0)\\): non può essere accolta poiché \\((3, 3, 0) > \text{Available}(2, 3, 0)\\).
-  * Richiesta di \\(P_0 = (0, 2, 0)\\): sebbene \\((0, 2, 0) \le \text{Available}(2, 3, 0)\\), l'assegnazione provvisoria condurrebbe a uno stato non sicuro; la richiesta viene **sospesa**.
+  * Richiesta di $P_4 = (3, 3, 0)$: non può essere accolta poiché $(3, 3, 0) > \text{Available}(2, 3, 0)$.
+  * Richiesta di $P_0 = (0, 2, 0)$: sebbene $(0, 2, 0) \le \text{Available}(2, 3, 0)$, l'assegnazione provvisoria condurrebbe a uno stato non sicuro; la richiesta viene **sospesa**.
 
 ---
 
@@ -298,33 +298,33 @@ Nei sistemi che non applicano né la prevenzione né l'evitamento, il sistema op
 
 ### 8.7.1 Istanza Singola di Ciascun Tipo di Risorsa
 Quando tutte le risorse presentano una sola istanza, il grafo di assegnazione delle risorse può essere ridotto a un **grafo d'attesa** (**wait-for graph**):
-* **Costruzione**: si eliminano i nodi risorsa e si collegano direttamente i thread. Un arco \\(T_i \to T_j\\) esiste nel grafo d'attesa se e solo se nel grafo di assegnazione esistono due archi \\(T_i \to R_q\\) e \\(R_q \to T_j\\) per una generica risorsa \\(R_q\\).
+* **Costruzione**: si eliminano i nodi risorsa e si collegano direttamente i thread. Un arco $T_i \to T_j$ esiste nel grafo d'attesa se e solo se nel grafo di assegnazione esistono due archi $T_i \to R_q$ e $R_q \to T_j$ per una generica risorsa $R_q$.
 * **Criterio**: il sistema è in stallo se e solo se il grafo d'attesa contiene almeno un **ciclo**.
-* **Complessità**: un algoritmo di ricerca dei cicli su grafi con \\(n\\) vertici richiede \\(O(n^2)\\) operazioni.
+* **Complessità**: un algoritmo di ricerca dei cicli su grafi con $n$ vertici richiede $O(n^2)$ operazioni.
 * **Strumenti applicativi**: lo strumento `deadlock_detector` del toolkit Linux BCC inserisce sonde (probe) su `pthread_mutex_lock()` e `unlock()` per costruire il grafo d'attesa a runtime e rilevare cicli. In Java, la presenza di stalli può essere verificata generando un dump dei thread (tramite `Ctrl-\` su Unix/Linux/macOS o `Ctrl-Break` su Windows).
 
 ### 8.7.2 Più Istanze di Ciascun Tipo di Risorsa
 Per risorse a istanze multiple si utilizza un algoritmo che impiega matrici variabili nel tempo:
-* `Available`: vettore di lunghezza \\(m\\) con le istanze libere.
-* `Allocation`: matrice \\(n \times m\\) con le istanze attualmente possedute dai thread.
-* `Request` (`Richieste`): matrice \\(n \times m\\) indicante le richieste attuali inevase. Se \\(\text{Request}[i, j] = k\\), il thread \\(T_i\\) è bloccato in attesa di \\(k\\) istanze di \\(R_j\\).
+* `Available`: vettore di lunghezza $m$ con le istanze libere.
+* `Allocation`: matrice $n \times m$ con le istanze attualmente possedute dai thread.
+* `Request` (`Richieste`): matrice $n \times m$ indicante le richieste attuali inevase. Se $\text{Request}[i, j] = k$, il thread $T_i$ è bloccato in attesa di $k$ istanze di $R_j$.
 
 #### Algoritmo di Rilevamento
 1. Siano `Work` (lunghezza $m$) e `Finish` (lunghezza $n$):
    $$\text{Work} = \text{Available}$$
    $$\text{Finish}[i] = \begin{cases} \text{true} & \text{se } \text{Allocation}_i == 0 \\ \text{false} & \text{altrimenti} \end{cases}, \quad \forall i \in \{0, 1, \dots, n-1\}$$
 2. Cerca un indice $i$ tale che:
-   * a) \\(\text{Finish}[i] == \text{false}\\)
-   * b) \\(\text{Request}_i \le \text{Work}\\)
+   * a) $\text{Finish}[i] == \text{false}$
+   * b) $\text{Request}_i \le \text{Work}$
    Se non esiste, vai al passo 4.
 3. Simula il rilascio ottimistico delle risorse da parte di $T_i$:
    $$\text{Work} = \text{Work} + \text{Allocation}_i$$
    $$\text{Finish}[i] = \text{true}$$
    Torna al passo 2.
-4. Se $\text{Finish}[i] == \text{false}$ per qualche $i$ (\\(0 \le i < n\\)), il sistema è in una situazione di **stallo**, e tutti i thread con $\text{Finish}[i] == \text{false}$ sono in **deadlock**.
+4. Se $\text{Finish}[i] == \text{false}$ per qualche $i$ ($0 \le i < n$), il sistema è in una situazione di **stallo**, e tutti i thread con $\text{Finish}[i] == \text{false}$ sono in **deadlock**.
 
 * **Ipotesi ottimistica**: l'algoritmo presume che un processo le cui richieste attuali possono essere soddisfatte non richiederà altre risorse, completerà il task e restituirà tutte le risorse possedute. Se tale previsione non si avvera, lo stallo verrà intercettato alla successiva invocazione.
-* **Complessità computazionale**: \\(O(m \times n^2)\\) operazioni.
+* **Complessità computazionale**: $O(m \times n^2)$ operazioni.
 
 ### 8.7.3 Uso dell'Algoritmo di Rilevamento
 I parametri determinanti per stabilire la frequenza di esecuzione dell'algoritmo sono:
@@ -333,7 +333,7 @@ I parametri determinanti per stabilire la frequenza di esecuzione dell'algoritmo
 
 *Politiche di attivazione*:
 * **A ogni richiesta non accordata immediatamente**: individua immediatamente il thread che ha chiuso la catena di stallo, ma impone un sovraccarico computazionale estremo.
-* **A intervalli temporali definiti o su soglia di carico**: invocazione periodica (es. una volta ogni ora) oppure dinamica quando l'utilizzo della CPU scende sotto una certa soglia critica (es. \\(< 40\%\\)). Il congelamento progressivo dei thread in attesa riduce infatti il throughput e lascia inattiva la CPU. In questo caso non è possibile identificare quale specifico thread tra quelli nel ciclo abbia innescato lo stallo.
+* **A intervalli temporali definiti o su soglia di carico**: invocazione periodica (es. una volta ogni ora) oppure dinamica quando l'utilizzo della CPU scende sotto una certa soglia critica (es. $< 40\%$). Il congelamento progressivo dei thread in attesa riduce infatti il throughput e lascia inattiva la CPU. In questo caso non è possibile identificare quale specifico thread tra quelli nel ciclo abbia innescato lo stallo.
 * **Nei DBMS**: i server di basi di dati eseguono periodicamente la ricerca di cicli nel wait-for graph delle transazioni concorrenti; al rilevamento, designano una transazione vittima e ne eseguono il rollback.
 
 ---
@@ -377,9 +377,9 @@ Consiste nel sottrarre progressivamente risorse ad alcuni processi per riassegna
 | Caratteristica | RAG con Archi di Rivendicazione (Claim Edge) | Algoritmo del Banchiere (Banker's Algorithm) |
 | :--- | :--- | :--- |
 | **Istanze per Risorsa** | Singola istanza per tipo di risorsa. | Istanze multiple per tipo di risorsa. |
-| **Struttura Dati Base** | Grafo orientato \\(G=(V, E)\\) con archi tratteggiati. | Vettori e matrici (`Available`, `Max`, `Allocation`, `Need`). |
-| **Criterio di Assegnazione** | Assenza di cicli dopo conversione richiesta \\(\to\\) assegnazione. | Esistenza di una sequenza sicura tramite *Safety Algorithm*. |
-| **Complessità Temporale** | \\(O(n^2)\\) | \\(O(m \times n^2)\\) |
+| **Struttura Dati Base** | Grafo orientato $G=(V, E)$ con archi tratteggiati. | Vettori e matrici (`Available`, `Max`, `Allocation`, `Need`). |
+| **Criterio di Assegnazione** | Assenza di cicli dopo conversione richiesta $\to$ assegnazione. | Esistenza di una sequenza sicura tramite *Safety Algorithm*. |
+| **Complessità Temporale** | $O(n^2)$ | $O(m \times n^2)$ |
 
 ---
 
@@ -424,7 +424,7 @@ Consiste nel sottrarre progressivamente risorse ad alcuni processi per riassegna
 ### Esercizi Tipo (Senza Soluzione)
 
 #### Esercizio 1: Algoritmo del Banchiere (Deadlock Avoidance)
-Si consideri un sistema informatico con 5 processi (\\(T_0, T_1, T_2, T_3, T_4\\)) e 4 tipi di risorse (\\(A, B, C, D\\)). All'istante di tempo $t_0$, la matrice delle risorse allocate (`Allocation`), la matrice delle richieste massime (`Max`) e il vettore delle risorse disponibili (`Available`) sono definiti come segue:
+Si consideri un sistema informatico con 5 processi ($T_0, T_1, T_2, T_3, T_4$) e 4 tipi di risorse ($A, B, C, D$). All'istante di tempo $t_0$, la matrice delle risorse allocate (`Allocation`), la matrice delle richieste massime (`Max`) e il vettore delle risorse disponibili (`Available`) sono definiti come segue:
 
 $$\text{Allocation} = \begin{pmatrix} 0 & 0 & 1 & 2 \\ 1 & 0 & 0 & 0 \\ 1 & 3 & 5 & 4 \\ 0 & 6 & 3 & 2 \\ 0 & 0 & 1 & 4 \end{pmatrix}, \quad \text{Max} = \begin{pmatrix} 0 & 0 & 1 & 2 \\ 1 & 7 & 5 & 0 \\ 2 & 3 & 5 & 6 \\ 0 & 6 & 5 & 2 \\ 0 & 6 & 5 & 6 \end{pmatrix}, \quad \text{Available} = \begin{pmatrix} 1 & 5 & 2 & 0 \end{pmatrix}$$
 
@@ -433,7 +433,7 @@ $$\text{Allocation} = \begin{pmatrix} 0 & 0 & 1 & 2 \\ 1 & 0 & 0 & 0 \\ 1 & 3 & 
 3. Supponendo che giunga una richiesta $\text{Request}_1 = (0, 4, 2, 0)$ da parte del processo $T_1$, determinare se la richiesta possa essere soddisfatta immediatamente o se il processo debba attendere, motivando la risposta attraverso la simulazione dell'allocazione.
 
 #### Esercizio 2: Rilevamento dello Stallo per Istanze Multiple
-Si consideri un sistema composto da 5 processi (\\(P_0, P_1, P_2, P_3, P_4\\)) e 3 tipi di risorsa (\\(A, B, C\\)), con disponibilità iniziale $\text{Available} = (0, 0, 0)$.
+Si consideri un sistema composto da 5 processi ($P_0, P_1, P_2, P_3, P_4$) e 3 tipi di risorsa ($A, B, C$), con disponibilità iniziale $\text{Available} = (0, 0, 0)$.
 Le matrici di allocazione attuale e delle richieste inevase sono:
 
 $$\text{Allocation} = \begin{pmatrix} 0 & 1 & 0 \\ 2 & 0 & 0 \\ 3 & 0 & 3 \\ 2 & 1 & 1 \\ 0 & 0 & 2 \end{pmatrix}, \quad \text{Request} = \begin{pmatrix} 0 & 0 & 0 \\ 2 & 0 & 2 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 0 & 2 \end{pmatrix}$$
@@ -442,10 +442,10 @@ Applicare l'algoritmo di rilevamento degli stalli per istanze multiple: determin
 
 #### Esercizio 3: Analisi di Grafi di Assegnazione delle Risorse
 Dato un grafo di assegnazione delle risorse caratterizzato da:
-* Processi: \\(T = \{T_1, T_2, T_3\}\\)
-* Risorse: \\(R = \{R_1, R_2, R_3, R_4\}\\) con istanze \\(R_1(1), R_2(2), R_3(1), R_4(3)\\)
-* Insieme degli archi: \\(E = \{T_1 \to R_1, \; T_2 \to R_3, \; R_1 \to T_2, \; R_2 \to T_2, \; R_2 \to T_1, \; R_3 \to T_3\}\\)
+* Processi: $T = \{T_1, T_2, T_3\}$
+* Risorse: $R = \{R_1, R_2, R_3, R_4\}$ con istanze $R_1(1), R_2(2), R_3(1), R_4(3)$
+* Insieme degli archi: $E = \{T_1 \to R_1, \; T_2 \to R_3, \; R_1 \to T_2, \; R_2 \to T_2, \; R_2 \to T_1, \; R_3 \to T_3\}$
 
-Se il processo $T_3$ richiede un'istanza della risorsa $R_2$ (\\(T_3 \to R_2\\)):
+Se il processo $T_3$ richiede un'istanza della risorsa $R_2$ ($T_3 \to R_2$):
 1. Disegnare formalmente il grafo RAG risultante.
 2. Verificare se nel sistema compare un ciclo e se tale ciclo configura o meno uno stallo per i processi coinvolti.

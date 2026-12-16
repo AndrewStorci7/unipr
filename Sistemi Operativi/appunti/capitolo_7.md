@@ -22,10 +22,10 @@ Il problema richiede di garantire contemporaneamente:
 - La sincronizzazione per condizione: il produttore deve bloccarsi se il buffer è completamente pieno; il consumatore deve bloccarsi se il buffer è completamente vuoto.
 
 #### Strutture dati coinvolte
-Il buffer condiviso dispone di una capacità complessiva pari a \\(n\\) posizioni (slot), ciascuna in grado di contenere un singolo elemento. La coordinazione è gestita tramite tre semafori:
+Il buffer condiviso dispone di una capacità complessiva pari a $n$ posizioni (slot), ciascuna in grado di contenere un singolo elemento. La coordinazione è gestita tramite tre semafori:
 - `int n;` (dimensione totale del buffer).
 - `semaphore mutex = 1;` — semaforo binario per garantire la mutua esclusione durante l'inserimento o l'estrazione degli elementi.
-- `semaphore empty = n;` — **semaforo contatore** (counting semaphore) che traccia il numero di slot liberi (vuoti), inizializzato a \\(n\\).
+- `semaphore empty = n;` — **semaforo contatore** (counting semaphore) che traccia il numero di slot liberi (vuoti), inizializzato a $n$.
 - `semaphore full = 0;` — semaforo contatore che traccia il numero di slot occupati (pieni), inizializzato a 0.
 
 #### Funzionamento passo per passo
@@ -64,7 +64,7 @@ while (true) {
 
 
 #### Vantaggi, svantaggi e casi limite
-- **Vantaggi**: Disaccoppia la velocità di esecuzione del produttore da quella del consumatore entro il limite della capacità \\(n\\).
+- **Vantaggi**: Disaccoppia la velocità di esecuzione del produttore da quella del consumatore entro il limite della capacità $n$.
 - **Svantaggi e anomalie**: L'ordine delle operazioni `wait` è critico. Se un processo inverte le chiamate (es. eseguendo prima `wait(mutex)` e poi `wait(empty)` o `wait(full)`), si incorre immediatamente in una situazione di **stallo** (deadlock): il processo bloccherebbe il mutex prima di scoprire che il buffer non può accogliere o fornire dati, impedendo alla controparte di accedere per liberare/riempire slot.
 
 ---
@@ -117,7 +117,7 @@ while (true) {
 
 
 #### Dinamica delle code e varianti del problema
-1. **Accodamento**: Se uno scrittore è all'interno della sezione critica e arrivano \\(n\\) lettori, esattamente 1 lettore si accoda su `rw_mutex`, mentre gli altri \\(n - 1\\) lettori si accodano sul semaforo `mutex`.
+1. **Accodamento**: Se uno scrittore è all'interno della sezione critica e arrivano $n$ lettori, esattamente 1 lettore si accoda su `rw_mutex`, mentre gli altri $n - 1$ lettori si accodano sul semaforo `mutex`.
 2. **Prima variante (First Readers-Writers Problem)**: Rischio conclamato di **starvation degli scrittori** (writer starvation). Se sopraggiunge un flusso continuo di lettori, `read_count` non scende mai a 0 e lo scrittore attende indefinitamente.
 3. **Seconda variante (Second Readers-Writers Problem)**: Stabilisce che, non appena uno scrittore è pronto a scrivere, nessun nuovo lettore ha il permesso di accedere alla risorsa condivisa. Questo elimina la fame dello scrittore ma introduce il rischio simmetrico di **starvation dei lettori** (reader starvation).
 4. **Soluzione sistemica**: Molti sistemi risolvono queste asimmetrie implementando nativamente nel kernel i **lock per lettori-scrittori** (reader-writer locks) con politiche di scheduling bilanciate.
@@ -177,9 +177,9 @@ La soluzione strutturata impone che un filosofo possa transitare allo stato di c
 
 ##### Strutture dati del Monitor
 - `enum {THINKING, HUNGRY, EATING} state;` — vettore di stato dei filosofi.
-- `condition self;` — variabili di condizione che permettono al filosofo \\(i\\) di sospendersi se affamato ma impossibilitato a reperire entrambe le bacchette.
-- Relazione logica di transizione: il filosofo \\(i\\) può mangiare se e solo se:
-  \\[\text{state}[(i + 4) \pmod 5] \neq \text{EATING} \quad \land \quad \text{state}[i] == \text{HUNGRY} \quad \land \quad \text{state}[(i + 1) \pmod 5] \neq \text{EATING}\\]
+- `condition self;` — variabili di condizione che permettono al filosofo $i$ di sospendersi se affamato ma impossibilitato a reperire entrambe le bacchette.
+- Relazione logica di transizione: il filosofo $i$ può mangiare se e solo se:
+  $$\text{state}[(i + 4) \pmod 5] \neq \text{EATING} \quad \land \quad \text{state}[i] == \text{HUNGRY} \quad \land \quad \text{state}[(i + 1) \pmod 5] \neq \text{EATING}$$
  
 
 ##### Codice del monitor `DiningPhilosophers`
@@ -220,7 +220,7 @@ monitor DiningPhilosophers {
 
 
 ##### Protocollo di invocazione
-Ogni filosofo \\(i\\) invoca le procedure del monitor secondo il seguente schema rigoroso:
+Ogni filosofo $i$ invoca le procedure del monitor secondo il seguente schema rigoroso:
 ```c
 DiningPhilosophers.pickup(i);
 /* mangia */
@@ -304,7 +304,7 @@ value = atomic_read(&counter);/* value = 12 */
    All'interno della struttura `thread_info` di ogni task è presente la variabile intera `preempt_count`:
    - All'acquisizione di un lock, `preempt_count` viene incrementato.
    - Al rilascio, viene decrementato.
-   - Se \\(\text{preempt\_count} > 0\\), la prelazione nel kernel è considerata insicura ed è inibita. Solo quando \\(\text{preempt\_count} == 0\\) il kernel può essere interrotto.
+   - Se $\text{preempt\_count} > 0$, la prelazione nel kernel è considerata insicura ed è inibita. Solo quando $\text{preempt\_count} == 0$ il kernel può essere interrotto.
 
 ---
 
@@ -463,10 +463,10 @@ La gestione interna dello stato dei thread concorrenti è suddivisa in due strut
 
 #### Risveglio tramite `notify()`
 Quando un thread invoca `notify()`:
-1. Viene selezionato un thread arbitrario \\(T\\) dal wait set.
-2. \\(T\\) viene rimosso dal wait set e trasferito nell'entry set.
-3. Lo stato di \\(T\\) passa da bloccato a pronto (runnable).
-4. \\(T\\) può competere nuovamente per riacquisire il lock e rivalutare la condizione che ne aveva provocato la sospensione.
+1. Viene selezionato un thread arbitrario $T$ dal wait set.
+2. $T$ viene rimosso dal wait set e trasferito nell'entry set.
+3. Lo stato di $T$ passa da bloccato a pronto (runnable).
+4. $T$ può competere nuovamente per riacquisire il lock e rivalutare la condizione che ne aveva provocato la sospensione.
 
 #### Esempio: Buffer limitato con Monitor Java
 ```java

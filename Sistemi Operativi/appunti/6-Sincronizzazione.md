@@ -10,7 +10,7 @@ Nei sistemi operativi moderni, i processi possono essere eseguiti in modo concor
 Lo scopo fondamentale degli strumenti di sincronizzazione è garantire un'ordinata esecuzione dei processi cooperanti, preservando l'integrità e la coerenza dei dati condivisi.
 
 ### L'Esempio del Buffer Limitato e la Corsa Critica
-Nel problema classico del **produttore/consumatore con buffer limitato** (bounded-buffer problem), una zona di memoria condivisa di capacità fissa \\(BUFFER\_SIZE\\) consente al processo produttore di inserire elementi e al consumatore di prelevarli. Per consentire l'utilizzo di tutte le locazioni del buffer contemporaneamente, viene introdotta una variabile intera condivisa `contatore` (`counter`), inizializzata a 0, che tiene traccia del numero esatto di elementi presenti:
+Nel problema classico del **produttore/consumatore con buffer limitato** (bounded-buffer problem), una zona di memoria condivisa di capacità fissa $BUFFER\_SIZE$ consente al processo produttore di inserire elementi e al consumatore di prelevarli. Per consentire l'utilizzo di tutte le locazioni del buffer contemporaneamente, viene introdotta una variabile intera condivisa `contatore` (`counter`), inizializzata a 0, che tiene traccia del numero esatto di elementi presenti:
 
 ```c
 // Processo Produttore
@@ -37,25 +37,25 @@ while (true) {
 A livello di linguaggio macchina, le operazioni di incremento e decremento non sono atomiche, ma si articolano in tre istruzioni distinte di basso livello che coinvolgono registri locali della CPU:
 
 *   Per `contatore++`:
-    1. \\(registro_1 := \text{contatore}\\)
-    2. \\(registro_1 := registro_1 + 1\\)
-    3. \\(\text{contatore} := registro_1\\)
+    1. $registro_1 := \text{contatore}$
+    2. $registro_1 := registro_1 + 1$
+    3. $\text{contatore} := registro_1$
 *   Per `contatore--`:
-    1. \\(registro_2 := \text{contatore}\\)
-    2. \\(registro_2 := registro_2 - 1\\)
-    3. \\(\text{contatore} := registro_2\\)
+    1. $registro_2 := \text{contatore}$
+    2. $registro_2 := registro_2 - 1$
+    3. $\text{contatore} := registro_2$
 
 Se si verifica un'interruzione di clock o un cambio di contesto durante l'esecuzione di queste sequenze, le istruzioni elementari possono intercalarsi (**interleaving**) in maniera arbitraria. 
 
-**Esempio di sequenza intercalata con valore iniziale \\(\text{contatore} = 5\\):**
-*   \\(T_0\\): Produttore esegue \\(registro_1 := \text{contatore}\\) (\\(registro_1 = 5\\))
-*   \\(T_1\\): Produttore esegue \\(registro_1 := registro_1 + 1\\) (\\(registro_1 = 6\\))
-*   \\(T_2\\): Consumatore esegue \\(registro_2 := \text{contatore}\\) (\\(registro_2 = 5\\))
-*   \\(T_3\\): Consumatore esegue \\(registro_2 := registro_2 - 1\\) (\\(registro_2 = 4\\))
-*   \\(T_4\\): Produttore esegue \\(\text{contatore} := registro_1\\) (\\(\text{contatore} = 6\\))
-*   \\(T_5\\): Consumatore esegue \\(\text{contatore} := registro_2\\) (\\(\text{contatore} = 4\\))
+**Esempio di sequenza intercalata con valore iniziale $\text{contatore} = 5$:**
+*   $T_0$: Produttore esegue $registro_1 := \text{contatore}$ ($registro_1 = 5$)
+*   $T_1$: Produttore esegue $registro_1 := registro_1 + 1$ ($registro_1 = 6$)
+*   $T_2$: Consumatore esegue $registro_2 := \text{contatore}$ ($registro_2 = 5$)
+*   $T_3$: Consumatore esegue $registro_2 := registro_2 - 1$ ($registro_2 = 4$)
+*   $T_4$: Produttore esegue $\text{contatore} := registro_1$ ($\text{contatore} = 6$)
+*   $T_5$: Consumatore esegue $\text{contatore} := registro_2$ ($\text{contatore} = 4$)
 
-Al termine, la variabile `contatore` assume il valore incoerente \\(4\\) (oppure \\(6\\), se si scambia l'ordine tra \\(T_4\\) e \\(T_5\\)), pur essendo stati prodotti e consumati pari quantità di elementi (il valore corretto dovrebbe rimanere \\(5\\)).
+Al termine, la variabile `contatore` assume il valore incoerente $4$ (oppure $6$, se si scambia l'ordine tra $T_4$ e $T_5$), pur essendo stati prodotti e consumati pari quantità di elementi (il valore corretto dovrebbe rimanere $5$).
 
 ### Definizione Formale di Corsa Critica
 Tale fenomeno prende il nome di **corsa critica** o **condizione di corsa** (race condition): una situazione in cui più processi o thread accedono e manipolano contemporaneamente gli stessi dati e l'esito finale dell'elaborazione dipende dall'ordine specifico con cui si verificano i singoli accessi.
@@ -65,7 +65,7 @@ Tale fenomeno prende il nome di **corsa critica** o **condizione di corsa** (rac
 ## 6.2 Problema della Sezione Critica (The Critical-Section Problem)
 
 ### Struttura del Codice di un Processo
-Dato un sistema costituito da \\(n\\) processi \\(\{P_0, P_1, \dots, P_{n-1}\}\\), ciascuno di essi contiene una porzione di codice denominata **sezione critica** o **regione critica** (critical section), in cui il processo accede a variabili condivise, aggiorna tabelle o scrive su file condivisi.
+Dato un sistema costituito da $n$ processi $\{P_0, P_1, \dots, P_{n-1}\}$, ciascuno di essi contiene una porzione di codice denominata **sezione critica** o **regione critica** (critical section), in cui il processo accede a variabili condivise, aggiorna tabelle o scrive su file condivisi.
 
 La struttura di un generico processo concorrente deve essere suddivisa in quattro sezioni:
 1.  **Sezione d'ingresso** (entry section): blocco di codice in cui il processo richiede formalmente l'autorizzazione a entrare nella propria sezione critica.
@@ -85,9 +85,9 @@ while (true) {
 ### I Tre Requisiti Fondamentali
 Qualsiasi soluzione valida al problema della sezione critica deve soddisfare simultaneamente i seguenti tre requisiti:
 
-1.  **Mutua esclusione** (mutual exclusion): Se un processo \\(P_i\\) è in esecuzione nella propria sezione critica, nessun altro processo può trovarsi contemporaneamente all'interno della propria sezione critica.
+1.  **Mutua esclusione** (mutual exclusion): Se un processo $P_i$ è in esecuzione nella propria sezione critica, nessun altro processo può trovarsi contemporaneamente all'interno della propria sezione critica.
 2.  **Progresso** (progress): Se nessun processo si trova nella propria sezione critica e vi sono processi che richiedono di entrarvi, solo i processi che non si trovano nella loro sezione non critica possono partecipare alla decisione su chi debba entrare per primo; inoltre, tale decisione non può essere rimandata indefinitamente.
-3.  **Attesa limitata** (bounded waiting): Dal momento in cui un processo \\(P_i\\) ha avanzato la richiesta di entrare nella propria sezione critica, deve esistere un limite prefissato (un tetto massimo) al numero di volte in cui è consentito ad altri processi di entrare nelle rispettive sezioni critiche prima che la richiesta di \\(P_i\\) sia soddisfatta, scongiurando l'**attesa indefinita** (starvation).
+3.  **Attesa limitata** (bounded waiting): Dal momento in cui un processo $P_i$ ha avanzato la richiesta di entrare nella propria sezione critica, deve esistere un limite prefissato (un tetto massimo) al numero di volte in cui è consentito ad altri processi di entrare nelle rispettive sezioni critiche prima che la richiesta di $P_i$ sia soddisfatta, scongiurando l'**attesa indefinita** (starvation).
 
 ### Gestione delle Sezioni Critiche all'Interno del Kernel
 Anche le strutture dati interne del sistema operativo (es. liste dei processi, allocazione della memoria, tabelle di I/O) sono suscettibili di corse critiche. I kernel moderni adottano due strategie generali:
@@ -104,7 +104,7 @@ Anche le strutture dati interne del sistema operativo (es. liste dei processi, a
 ## 6.3 Soluzione di Peterson (Peterson's Solution)
 
 ### Funzionamento e Pseudocodice
-La **soluzione di Peterson** è una classica soluzione software al problema della sezione critica progettata per due processi, \\(P_0\\) e \\(P_1\\) (con \\(j = 1 - i\\)). I due processi condividono due variabili di memoria:
+La **soluzione di Peterson** è una classica soluzione software al problema della sezione critica progettata per due processi, $P_0$ e $P_1$ (con $j = 1 - i$). I due processi condividono due variabili di memoria:
 
 ```c
 int turn;           // Indica a chi spetta il turno di ingresso
@@ -113,7 +113,7 @@ boolean flag;    // flag[i] == true indica che P_i è pronto ad entrare
 
 Inizialmente, `flag = flag = false` e il valore di `turn` può essere arbitrariamente 0 o 1.
 
-La struttura per il generico processo \\(P_i\\) è la seguente:
+La struttura per il generico processo $P_i$ è la seguente:
 
 ```c
 while (true) {
@@ -131,9 +131,9 @@ while (true) {
 ```
 
 ### Dimostrazione dei Tre Requisiti
-*   **Mutua Esclusione**: Affinché entrambi i processi \\(P_0\\) e \\(P_1\\) si trovino contemporaneamente nella sezione critica, le condizioni d'uscita dai rispettivi cicli `while` dovrebbero essere state vere nello stesso istante. Ciò richiederebbe che `flag == true` e `flag == true`, ma contemporaneamente `turn == 0` (per consentire l'ingresso a \\(P_0\\)) e `turn == 1` (per consentire l'ingresso a \\(P_1\\)). Poiché `turn` è una variabile scalare e memorizza un solo valore alla volta (l'ultimo assegnamento sovrascrive il precedente), uno solo dei due processi può superare il controllo.
-*   **Progresso**: Se \\(P_j\\) non intende entrare nella sezione critica, allora `flag[j] == false`, e \\(P_i\\) supera immediatamente il ciclo `while`. Se entrambi i processi tentano l'accesso contemporaneamente, `turn` varrà definitivamente 0 o 1; il processo corrispondente a `turn` entrerà nella sezione critica senza che la decisione sia rimandata indefinitamente.
-*   **Attesa Limitata**: Quando \\(P_j\\) esce dalla sezione critica, imposta `flag[j] = false`, consentendo a \\(P_i\\) di entrare. Qualora \\(P_j\\) tenti subito di rientrare, imposterà `flag[j] = true` ma dovrà obbligatoriamente assegnare `turn = i`. Poiché \\(P_i\\) non modifica `turn` durante la sua attesa nel ciclo `while`, \\(P_i\\) ha la certezza di entrare nella sezione critica dopo al più un solo ingresso di \\(P_j\\).
+*   **Mutua Esclusione**: Affinché entrambi i processi $P_0$ e $P_1$ si trovino contemporaneamente nella sezione critica, le condizioni d'uscita dai rispettivi cicli `while` dovrebbero essere state vere nello stesso istante. Ciò richiederebbe che `flag == true` e `flag == true`, ma contemporaneamente `turn == 0` (per consentire l'ingresso a $P_0$) e `turn == 1` (per consentire l'ingresso a $P_1$). Poiché `turn` è una variabile scalare e memorizza un solo valore alla volta (l'ultimo assegnamento sovrascrive il precedente), uno solo dei due processi può superare il controllo.
+*   **Progresso**: Se $P_j$ non intende entrare nella sezione critica, allora `flag[j] == false`, e $P_i$ supera immediatamente il ciclo `while`. Se entrambi i processi tentano l'accesso contemporaneamente, `turn` varrà definitivamente 0 o 1; il processo corrispondente a `turn` entrerà nella sezione critica senza che la decisione sia rimandata indefinitamente.
+*   **Attesa Limitata**: Quando $P_j$ esce dalla sezione critica, imposta `flag[j] = false`, consentendo a $P_i$ di entrare. Qualora $P_j$ tenti subito di rientrare, imposterà `flag[j] = true` ma dovrà obbligatoriamente assegnare `turn = i`. Poiché $P_i$ non modifica `turn` durante la sua attesa nel ciclo `while`, $P_i$ ha la certezza di entrare nella sezione critica dopo al più un solo ingresso di $P_j$.
 
 ### Limiti sulle Architetture Moderne
 Sui moderni elaboratori, la soluzione di Peterson **non garantisce il corretto funzionamento** a livello hardware. I processori multicore e i compilatori ottimizzanti eseguono frequentemente il **riordino delle istruzioni** (instruction reordering) in assenza di dipendenze dirette tra dati. 
@@ -228,14 +228,14 @@ while (true) {
 Su architetture Intel x86, l'atomicità di questa operazione a livello bus è garantita dall'istruzione assembly `lock cmpxchg`.
 
 #### 3. Algoritmo di Mutua Esclusione con Attesa Limitata mediante CAS
-Per soddisfare tutti e tre i requisiti (mutua esclusione, progresso e attesa limitata entro \\(n - 1\\) turni), si utilizzano le seguenti strutture dati condivise:
+Per soddisfare tutti e tre i requisiti (mutua esclusione, progresso e attesa limitata entro $n - 1$ turni), si utilizzano le seguenti strutture dati condivise:
 
 ```c
 boolean waiting[n]; // Inizializzato a false per tutti gli elementi
 boolean lock;       // Inizializzato a 0 (false)
 ```
 
-Struttura del processo \\(P_i\\):
+Struttura del processo $P_i$:
 
 ```c
 while (true) {
@@ -260,7 +260,7 @@ while (true) {
 }
 ```
 
-*   **Verifica dell'Attesa Limitata**: All'uscita dalla sezione critica, il processo \\(P_i\\) esegue una scansione ciclica del vettore `waiting` a partire dall'indice \\((i + 1) \pmod n\\). Se trova un processo \\(P_j\\) con `waiting[j] == true`, gli cede direttamente il permesso di entrare azzerando `waiting[j]`, senza sbloccare `lock`. In questo modo nessun processo attende per più di \\(n - 1\\) turni.
+*   **Verifica dell'Attesa Limitata**: All'uscita dalla sezione critica, il processo $P_i$ esegue una scansione ciclica del vettore `waiting` a partire dall'indice $(i + 1) \pmod n$. Se trova un processo $P_j$ con `waiting[j] == true`, gli cede direttamente il permesso di entrare azzerando `waiting[j]`, senza sbloccare `lock`. In questo modo nessun processo attende per più di $n - 1$ turni.
 
 ### 6.4.3 Variabili Atomiche (Atomic Variables)
 Una **variabile atomica** (atomic variable) garantisce operazioni indivisibili su tipi di dati base (come interi o booleani), risolvendo le corse critiche su singoli aggiornamenti (es. contatori o generatori di sequenze).
@@ -312,7 +312,7 @@ La sospensione di un thread richiede l'onere di due cambi di contesto completi:
 1.  Passaggio del thread dallo stato di esecuzione allo stato di attesa.
 2.  Ripristino del thread in esecuzione quando il lock torna disponibile.
 
-**Regola empirica**: Nei sistemi multiprocessore, l'uso di uno spinlock è preferibile a un lock con sospensione se e solo se la durata prevista di mantenimento della sezione critica è inferiore al tempo necessario per effettuare **due cambi di contesto** (\\(T_{\text{lock}} < 2 \cdot T_{\text{context\_switch}}\\)).
+**Regola empirica**: Nei sistemi multiprocessore, l'uso di uno spinlock è preferibile a un lock con sospensione se e solo se la durata prevista di mantenimento della sezione critica è inferiore al tempo necessario per effettuare **due cambi di contesto** ($T_{\text{lock}} < 2 \cdot T_{\text{context\_switch}}$).
 
 ---
 
@@ -321,7 +321,7 @@ La sospensione di un thread richiede l'onere di due cambi di contesto completi:
 ### Definizione Formale
 Un **semaforo** (semaphore) (`S`) è una variabile intera accessibile, a parte l'inizializzazione, esclusivamente tramite due operazioni atomiche standard: `wait()` e `signal()`.
 
-*Definizione classica (con attesa attiva, introdotta da Dijkstra, originariamente denominate (`P`) da *proberen* e \\(V\\) da *verhogen*):*
+*Definizione classica (con attesa attiva, introdotta da Dijkstra, originariamente denominate (`P`) da *proberen* e $V$ da *verhogen*):*
 
 ```c
 wait(S) {
@@ -335,16 +335,16 @@ signal(S) {
 }
 ```
 
-Tutte le modifiche a (`S`), nonché la verifica \\((S \le 0)\\) all'interno di `wait()`, devono essere eseguite in modo indivisibile ed atomico.
+Tutte le modifiche a (`S`), nonché la verifica $(S \le 0)$ all'interno di `wait()`, devono essere eseguite in modo indivisibile ed atomico.
 
 ### 6.6.1 Uso dei Semafori (Semaphore Usage)
 Si distinguono due categorie principali di semafori:
 1.  **Semaforo binario** (binary semaphore): può assumere esclusivamente i valori 0 e 1. Si comporta in modo analogo a un lock mutex e viene impiegato per garantire la mutua esclusione.
 2.  **Semaforo contatore** (counting semaphore): può assumere valori interi non negativi senza limite superiore predefinito.
-    *   *Gestione delle Risorse*: (`S`) viene inizializzato al numero totale di unità di risorsa disponibili. Ogni richiesta esegue `wait(S)`, decrementando il contatore; ogni rilascio esegue `signal(S)`, incrementandolo. Se \\(S = 0\\), le richieste successive si bloccano.
-    *   *Sincronizzazione di Flussi*: Per imporre che un'istruzione \\(S_2\\) del processo \\(P_2\\) sia eseguita solo dopo l'istruzione \\(S_1\\) del processo \\(P_1\\), i processi condividono un semaforo `synch` inizializzato a 0:
-        *   In \\(P_1\\): esegue \\(S_1\\); poi `signal(synch);`
-        *   In \\(P_2\\): esegue `wait(synch);` poi \\(S_2\\);
+    *   *Gestione delle Risorse*: (`S`) viene inizializzato al numero totale di unità di risorsa disponibili. Ogni richiesta esegue `wait(S)`, decrementando il contatore; ogni rilascio esegue `signal(S)`, incrementandolo. Se $S = 0$, le richieste successive si bloccano.
+    *   *Sincronizzazione di Flussi*: Per imporre che un'istruzione $S_2$ del processo $P_2$ sia eseguita solo dopo l'istruzione $S_1$ del processo $P_1$, i processi condividono un semaforo `synch` inizializzato a 0:
+        *   In $P_1$: esegue $S_1$; poi `signal(synch);`
+        *   In $P_2$: esegue `wait(synch);` poi $S_2$;
 
 ### 6.6.2 Implementazione dei Semafori senza Attesa Attiva
 Per eliminare l'attesa attiva dalle sezioni d'ingresso dei programmi utente, si associa a ciascun semaforo una coda d'attesa. Il processo che non trova risorse si auto-sospende:
@@ -375,7 +375,7 @@ void signal(semaphore *S) {
 }
 ```
 
-*   **Significato dei Valori Negativi**: A differenza della definizione classica, qui il contatore può assumere valori negativi. Se \\(S\text{->value} < 0\\), il suo valore assoluto \\(|S\text{->value}|\\) rappresenta esattamente il **numero di processi attualmente bloccati in attesa** nella coda `list`.
+*   **Significato dei Valori Negativi**: A differenza della definizione classica, qui il contatore può assumere valori negativi. Se $S\text{->value} < 0$, il suo valore assoluto $|S\text{->value}|$ rappresenta esattamente il **numero di processi attualmente bloccati in attesa** nella coda `list`.
 *   **Atomicità delle Primitive**: L'atomicità di `wait()` e `signal()` deve essere garantita. 
     *   Nei sistemi **monoprocessore**: disabilitando le interruzioni durante l'esecuzione delle primitive.
     *   Nei sistemi **multiprocessore/SMP**: disabilitare le interruzioni su tutti i core è complesso e degraderebbe le prestazioni; si ricorre pertanto a meccanismi hardware di lock come spinlock o CAS per proteggere l'accesso alle strutture interne del semaforo.
@@ -436,7 +436,7 @@ L'implementazione classica secondo lo schema *signal-and-wait* impiega i seguent
 *   `semaphore next = 0`: semaforo su cui si sospende il processo che esegue `signal()` per cedere il controllo al processo risvegliato.
 *   `int next_count = 0`: conteggia i processi sospesi su `next`.
 
-Ogni procedura esterna \\(F\\) viene strutturata nel modo seguente:
+Ogni procedura esterna $F$ viene strutturata nel modo seguente:
 
 ```c
 wait(mutex);
@@ -481,7 +481,7 @@ Se più processi sono sospesi sulla medesima condizione `x`, l'ordine di risvegl
 x.wait(c);
 ```
 
-dove \\(c\\) è un'espressione intera che definisce un **numero di priorità** (priority number). All'invocazione di `x.signal()`, viene risvegliato il processo con il valore di priorità numerica minore.
+dove $c$ è un'espressione intera che definisce un **numero di priorità** (priority number). All'invocazione di `x.signal()`, viene risvegliato il processo con il valore di priorità numerica minore.
 
 #### Esempio: Monitor per l'Assegnazione di Risorse
 Il monitor `assegnazione_risorse` alloca una risorsa al processo con la richiesta temporale più breve:
@@ -531,7 +531,7 @@ signal(S);               signal(Q);
 signal(Q);               signal(S);
 ```
 
-Se \\(P_0\\) esegue `wait(S)` e contemporaneamente \\(P_1\\) esegue `wait(Q)`, \\(P_0\\) si bloccherà all'invocazione di `wait(Q)` e \\(P_1\\) si bloccherà su `wait(S)`. Poiché nessuno dei due potrà mai raggiungere le rispettive istruzioni `signal()`, i processi restano in stallo permanente.
+Se $P_0$ esegue `wait(S)` e contemporaneamente $P_1$ esegue `wait(Q)`, $P_0$ si bloccherà all'invocazione di `wait(Q)` e $P_1$ si bloccherà su `wait(S)`. Poiché nessuno dei due potrà mai raggiungere le rispettive istruzioni `signal()`, i processi restano in stallo permanente.
 
 *Attesa indefinita (Starvation)*: Fenomeno strettamente connesso in cui un processo viene bloccato a tempo indeterminato nella coda di un semaforo, ad esempio se la politica di accodamento segue un criterio LIFO (Last-In, First-Out) anziché FIFO.
 
@@ -621,7 +621,7 @@ Il capitolo stabilisce i fondamenti della sincronizzazione nei sistemi operativi
 ### Domande Teoriche
 1.  **Definire formalmente i tre requisiti per una soluzione valida al problema della sezione critica**, evidenziando la differenza concettuale tra *progresso* e *attesa limitata*.
 2.  **Spiegare il funzionamento dell'algoritmo di Peterson per due processi**, discutere la dimostrazione della mutua esclusione e chiarire perché tale algoritmo non garantisce la correttezza sulle moderne architetture multicore.
-3.  **Descrivere il funzionamento delle istruzioni atomiche hardware `test_and_set()` e `compare_and_swap()`**, illustrando come CAS possa essere impiegata per garantire l'attesa limitata per \\(n\\) processi.
+3.  **Descrivere il funzionamento delle istruzioni atomiche hardware `test_and_set()` e `compare_and_swap()`**, illustrando come CAS possa essere impiegata per garantire l'attesa limitata per $n$ processi.
 4.  **Analizzare le differenze tra semafori con attesa attiva (spinlock) e semafori con blocco/sospensione**, specificando le strutture dati coinvolte, il significato del valore negativo del semaforo e i criteri architetturali per la scelta tra i due.
 5.  **Descrivere il costrutto del Monitor**, il funzionamento delle variabili `condition`, le differenze tra le discipline di segnalazione *signal-and-wait* e *signal-and-continue*, e come il monitor si differenzi concettualmente dai semafori.
 
@@ -635,7 +635,7 @@ Il capitolo stabilisce i fondamenti della sincronizzazione nei sistemi operativi
     ```
     dove `available == 0` indica che il lock è libero e `available == 1` che è occupato, scrivere lo pseudocodice delle funzioni `acquire(lock *mutex)` e `release(lock *mutex)` utilizzando esclusivamente l'istruzione atomica `compare_and_swap()`, includendo l'opportuna inizializzazione.
 2.  **Esercizio (Sincronizzazione con Semafori)**:
-    Si considerino tre processi concorrenti \\(P_1\\), \\(P_2\\) e \\(P_3\\), ciascuno contenente una specifica istruzione fondamentale: \\(S_1\\) in \\(P_1\\), \\(S_2\\) in \\(P_2\\) e \\(S_3\\) in \\(P_3\\). Si progetti uno schema di sincronizzazione basato su semafori che imponga il seguente ordine parziale di esecuzione: \\(S_1\\) deve terminare prima che \\(S_2\\) possa iniziare, e sia \\(S_1\\) che \\(S_2\\) devono terminare prima che \\(S_3\\) possa iniziare. Indicare i semafori utilizzati, la loro inizializzazione e le istruzioni `wait()` e `signal()` da inserire nei tre processi.
+    Si considerino tre processi concorrenti $P_1$, $P_2$ e $P_3$, ciascuno contenente una specifica istruzione fondamentale: $S_1$ in $P_1$, $S_2$ in $P_2$ e $S_3$ in $P_3$. Si progetti uno schema di sincronizzazione basato su semafori che imponga il seguente ordine parziale di esecuzione: $S_1$ deve terminare prima che $S_2$ possa iniziare, e sia $S_1$ che $S_2$ devono terminare prima che $S_3$ possa iniziare. Indicare i semafori utilizzati, la loro inizializzazione e le istruzioni `wait()` e `signal()` da inserire nei tre processi.
 3.  **Esercizio (Inversione di Priorità e Liveness)**:
-    Si consideri un sistema con tre processi \\(P_{\text{low}}\\), \\(P_{\text{med}}\\) e \\(P_{\text{high}}\\) (con priorità \\(P_{\text{low}} < P_{\text{med}} < P_{\text{high}}\\)) che condividono una risorsa \\(R\\) protetta da un semaforo binario. Tracciare un diagramma temporale che mostri l'insorgere del fenomeno dell'inversione di priorità in presenza di uno scheduler con prelazione, spiegando come il *protocollo di ereditarietà delle priorità* impedisca tale anomalia.
+    Si consideri un sistema con tre processi $P_{\text{low}}$, $P_{\text{med}}$ e $P_{\text{high}}$ (con priorità $P_{\text{low}} < P_{\text{med}} < P_{\text{high}}$) che condividono una risorsa $R$ protetta da un semaforo binario. Tracciare un diagramma temporale che mostri l'insorgere del fenomeno dell'inversione di priorità in presenza di uno scheduler con prelazione, spiegando come il *protocollo di ereditarietà delle priorità* impedisca tale anomalia.
 

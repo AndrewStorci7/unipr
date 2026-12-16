@@ -15,9 +15,9 @@
 ---
 
 ### 3. Semafori (*Semaphores*)
-* **Cosa sono:** Strumenti di sincronizzazione più flessibili basati su una variabile intera \\(S\\), manipolabile unicamente da due operazioni atomiche: `wait()` (o `P()`) e `signal()` (o `V()`).
+* **Cosa sono:** Strumenti di sincronizzazione più flessibili basati su una variabile intera $S$, manipolabile unicamente da due operazioni atomiche: `wait()` (o `P()`) e `signal()` (o `V()`).
 * **Le due varianti principali:**
-  * **Semafori binari:** Il valore può essere solo \\(0\\) o \\(1\\), funzionando di fatto in modo analogo ai lock mutex.
+  * **Semafori binari:** Il valore può essere solo $0$ o $1$, funzionando di fatto in modo analogo ai lock mutex.
   * **Semafori contatore (*counting semaphores*):** Il valore può spaziare su un dominio intero non ristretto ed è inizializzato al numero di unità di una data risorsa disponibile. Ogni `wait()` decrementa il contatore; quando raggiunge lo zero, i processi successivi si bloccano finché altri non rilasciano le risorse tramite `signal()`.
 * **Problema:** L'uso dei semafori è interamente a carico del programmatore: l'inversione accidentale di chiamate (es. chiamare `signal` prima di `wait`) o l'omissione di una di esse causa violazioni della mutua esclusione o situazioni di deadlock.
 
@@ -46,6 +46,6 @@
 | :--- | :--- | :--- | :--- |
 | **Variabile atomica** | Basso / Hardware | Aggiornare un singolo valore base (es. contatore) | Tramite istruzioni indivisibili (es. CAS) senza lock di blocco |
 | **Lock Mutex** | Medio / Software | Proteggere una generica sezione critica per 1 solo thread | `acquire()` / `release()` (blocco o spinlock) |
-| **Semaforo contatore** | Medio / OS | Regolare l'accesso a un pool di \\(N\\) risorse o sincronizzare eventi | Tramite contatore intero e operazioni atomiche `wait()` / `signal()` |
+| **Semaforo contatore** | Medio / OS | Regolare l'accesso a un pool di $N$ risorse o sincronizzare eventi | Tramite contatore intero e operazioni atomiche `wait()` / `signal()` |
 | **Monitor** | Alto / Linguaggio | Struttura sicura che incapsula codice e dati condivisi | Automatica: il linguaggio ammette un solo thread alla volta nel monitor |
 | **Condition Variable** | Complementare (in monitor o con mutex) | Mettersi in attesa o segnalare il verificarsi di una condizione logica | Non garantisce la mutua esclusione; rilascia il lock durante l'attesa e lo riacquisisce al risveglio |

@@ -1,7 +1,3 @@
-Ecco il riassunto tecnico e completo del **Capitolo 10: Memoria Virtuale** (*Virtual Memory*), redatto secondo la struttura e i contenuti esatti definiti nel testo di riferimento e nelle diapositive ufficiali del corso.
-
----
-
 # CAPITOLO 10: MEMORIA VIRTUALE (*Virtual Memory*)
 
 ---
@@ -60,23 +56,23 @@ La **paginazione su richiesta** (*demand paging*) è l'architettura primaria per
 
 ### Struttura Dati: Bit di Validità/Invalidità (*Valid-Invalid Bit*)
 Ogni voce della **tabella delle pagine** (*page table*) include un bit speciale denominato **bit di validità/invalidità** (*valid-invalid bit*):
-- **Valore \\(v\\) (valid)**: indica che la pagina associata è presente nella memoria fisica e appartiene allo spazio di indirizzamento logico legale del processo.
-- **Valore \\(i\\) (invalid)**: indica che la pagina non è valida (fuori dallo spazio logico del processo) oppure è valida ma si trova attualmente memorizzata su disco (*swap space*).
+- **Valore $v$ (valid)**: indica che la pagina associata è presente nella memoria fisica e appartiene allo spazio di indirizzamento logico legale del processo.
+- **Valore $i$ (invalid)**: indica che la pagina non è valida (fuori dallo spazio logico del processo) oppure è valida ma si trova attualmente memorizzata su disco (*swap space*).
 
 ### Gestione del Page Fault passo per passo
-Un'eccezione di **mancanza di pagina** (**page fault**) si verifica quando la CPU tenta di accedere a una pagina il cui bit nella tabella delle pagine è impostato a \\(i\\). La procedura di gestione eseguita dal **gestore del page fault** (*page fault handler*) si articola nei seguenti passi esatti:
+Un'eccezione di **mancanza di pagina** (**page fault**) si verifica quando la CPU tenta di accedere a una pagina il cui bit nella tabella delle pagine è impostato a $i$. La procedura di gestione eseguita dal **gestore del page fault** (*page fault handler*) si articola nei seguenti passi esatti:
 
-1. **Trap al sistema operativo**: l'hardware genera un'interruzione interna (trap) notifica che l'indirizzo参照ato non è presente in RAM.
+1. **Trap al sistema operativo**: l'hardware genera un'interruzione interna (trap) che notifica che l'indirizzo referenziato non è presente in RAM.
 2. **Verifica della legittimità**: il sistema operativo consulta la tabella interna del processo (contenuta nel PCB) per verificare se il riferimento all'indirizzo era valido e legale.
    - Se l'accesso non è valido, il processo viene terminato con un errore di segmentazione (*segmentation fault*).
    - Se l'accesso è valido, si procede con il recupero della pagina dal disco.
 3. **Ricerca di un frame libero**: il sistema operativo cerca un **frame libero** (*free frame*) nella lista dei frame disponibili.
 4. **I/O di lettura da disco**: viene schedulata un'operazione di lettura del disco per caricare la pagina richiesta all'interno del frame libero individuato.
-5. **Aggiornamento delle strutture dati**: completato il trasferimento di I/O, il sistema operativo aggiorna la tabella delle pagine del processo impostando il bit di validità a \\(v\\) e inserendo il numero di frame corrispondente.
+5. **Aggiornamento delle strutture dati**: completato il trasferimento di I/O, il sistema operativo aggiorna la tabella delle pagine del processo impostando il bit di validità a $v$ e inserendo il numero di frame corrispondente.
 6. **Ripristino del contesto e riavvio dell'istruzione**: il sistema operativo ripristina lo stato della CPU e riavvia l'istruzione che aveva causato l'interruzione (*instruction restart*), la quale ora potrà accedere al dato residente in memoria.
 
 ### Paginazione su Richiesta Pura (*Pure Demand Paging*) e Azzeramento
-- **Paginazione su richiesta pura** (*pure demand paging*): configurazione estrema in cui un processo viene avviato con zero pagine caricate in memoria RAM (\\(v = 0\\) per tutte le pagine). L'esecuzione della prima istruzione causa un page fault immediato, così come le successive fino a stabilizzare il set di pagine di lavoro.
+- **Paginazione su richiesta pura** (*pure demand paging*): configurazione estrema in cui un processo viene avviato con zero pagine caricate in memoria RAM ($v = 0$ per tutte le pagine). L'esecuzione della prima istruzione causa un page fault immediato, così come le successive fino a stabilizzare il set di pagine di lavoro.
 - **Azzeramento su richiesta** (**Zero-Fill-on-Demand**): tecnica di sicurezza hardware e software secondo cui i frame liberi allocati a un processo vengono azzerati (riempiti con valori zero) esattamente nel momento dell'allocazione, cancellando dati residui scritti da processi precedenti.
 
 ### Supporto Hardware e Riavvio dell'Istruzione (*Instruction Restart*)
@@ -89,27 +85,27 @@ La paginazione su richiesta richiede un hardware in grado di effettuare il **ria
 #### Formula del Tempo di Accesso Effettivo (EAT)
 Il **tempo di accesso effettivo** (**Effective Access Time**, EAT) misura la latenza media di accesso alla memoria considerando la probabilità che si verifichi un page fault.
 
-\\[\text{EAT} = (1 - p) \cdot ma + p \cdot \text{tempo\_servizio\_page\_fault}\\]
+$$\text{EAT} = (1 - p) \cdot ma + p \cdot \text{tempo\_servizio\_page\_fault}$$
 
 **Simboli:**
-- \\(p\\): **tasso di page fault** (*page-fault rate*), con \\(0 \le p \le 1\\). Rappresenta la probabilità che un generico accesso alla memoria generi un page fault.
-- \\(ma\\): **tempo di accesso alla memoria fisica** (*memory access time*), espresso tipicamente in nanosecondi (\\(\text{ns}\\)).
-- \\(\text{tempo\_servizio\_page\_fault}\\): latenza totale necessaria per gestire il trap, eseguire l'I/O da disco, aggiornare le tabelle e riavviare l'istruzione, espressa tipicamente in millisecondi (\\(\text{ms}\\)) o microsecondi (\\(\mu\text{s}\\)).
+- $p$: **tasso di page fault** (*page-fault rate*), con $0 \le p \le 1$. Rappresenta la probabilità che un generico accesso alla memoria generi un page fault.
+- $ma$: **tempo di accesso alla memoria fisica** (*memory access time*), espresso tipicamente in nanosecondi ($\text{ns}$).
+- $\text{tempo\_servizio\_page\_fault}$: latenza totale necessaria per gestire il trap, eseguire l'I/O da disco, aggiornare le tabelle e riavviare l'istruzione, espressa tipicamente in millisecondi ($\text{ms}$) o microsecondi ($\mu\text{s}$).
 
 #### Esempio Numerico e Calcolo Completo (dal Testo Ufficiale)
 Dati forniti nel libro di testo:
-- Tempo di accesso alla memoria \\(ma = 200 \text{ ns}\\).
-- Tempo medio di servizio del page fault = \\(8 \text{ ms} = 8.000.000 \text{ ns}\\).
+- Tempo di accesso alla memoria $ma = 200 \text{ ns}$.
+- Tempo medio di servizio del page fault = $8 \text{ ms} = 8.000.000 \text{ ns}$.
 
 Sostituendo i valori nella formula:
-\\[\text{EAT} = (1 - p) \times 200 + p \times 8.000.000 = 200 + (8.000.000 - 200) \times p = 200 + 7.999.800 \times p \text{ [ns]}\\]
+$$\text{EAT} = (1 - p) \times 200 + p \times 8.000.000 = 200 + (8.000.000 - 200) \times p = 200 + 7.999.800 \times p \text{ [ns]}$$
 
 **Analisi d'Impatto:**
-Se si verifica un page fault ogni 1.000 accessi alla memoria (\\(p = 0,001\\)):
-\\[\text{EAT} = 200 + 7.999.800 \times 0,001 = 200 + 7999,8 = 8199,8 \text{ ns} \approx 8,2 \mu\text{s}\\]
+Se si verifica un page fault ogni 1.000 accessi alla memoria ($p = 0,001$):
+$$\text{EAT} = 200 + 7.999.800 \times 0,001 = 200 + 7999,8 = 8199,8 \text{ ns} \approx 8,2 \mu\text{s}$$
 Il sistema subisce un rallentamento di un fattore **40** rispetto all'accesso diretto alla RAM.
-Per contenere il rallentamento complessivo al di sotto del 10% (\\(\text{EAT} < 220 \text{ ns}\\)), occorre imporre:
-\\[200 + 7.999.800 \times p < 220 \implies 7.999.800 \times p < 20 \implies p < 0,0000025\\]
+Per contenere il rallentamento complessivo al di sotto del 10% ($\text{EAT} < 220 \text{ ns}$), occorre imporre:
+$$200 + 7.999.800 \times p < 220 \implies 7.999.800 \times p < 20 \implies p < 0,0000025$$
 Ovvero, deve verificarsi meno di 1 page fault ogni 400.000 accessi alla memoria.
 
 ---
@@ -160,9 +156,9 @@ Procedura di Sostituzione:
 5. Aggiorna le tabelle delle pagine e riavvia il processo.
 ```
 
-- **Bit di modifica / Dirty bit** (*modify bit / dirty bit*): registro hardware associato ad ogni frame. Viene impostato a \\(1\\) dalla CPU ogni volta che viene eseguita una scrittura nel frame.
-  - Se \\(\text{dirty bit} = 0\\), la pagina in RAM è identica alla sua copia su disco e può essere sovrascritta direttamente senza I/O di scrittura.
-  - Se \\(\text{dirty bit} = 1\\), la pagina è stata modificata e deve essere obbligatoriamente scritta su disco (*swap-out*) prima di poter riutilizzare il frame.
+- **Bit di modifica / Dirty bit** (*modify bit / dirty bit*): registro hardware associato ad ogni frame. Viene impostato a $1$ dalla CPU ogni volta che viene eseguita una scrittura nel frame.
+  - Se $\text{dirty bit} = 0$, la pagina in RAM è identica alla sua copia su disco e può essere sovrascritta direttamente senza I/O di scrittura.
+  - Se $\text{dirty bit} = 1$, la pagina è stata modificata e deve essere obbligatoriamente scritta su disco (*swap-out*) prima di poter riutilizzare il frame.
 
 ---
 
@@ -172,7 +168,7 @@ Per valutare la bontà di un algoritmo di sostituzione si utilizza una **stringa
 
 Nei seguenti esempi di simulazione, consideriamo la **stringa di riferimento ufficiale** riportata nel testo:
 
-\\[\text{Stringa di riferimento: } 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1 \quad \text{con } 3 \text{ frame fisici available}\\]
+$$\text{Stringa di riferimento: } 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1 \quad \text{con } 3 \text{ frame fisici available}$$
 
 ---
 
@@ -181,9 +177,9 @@ Nei seguenti esempi di simulazione, consideriamo la **stringa di riferimento uff
 - **Struttura Dati**: coda FIFO (*queue*) gestita secondo l'ordine di arrivo dei frame.
 - **Simulazione sulla stringa**: per la stringa data con 3 frame, produce **15 page fault**.
 - **Anomalia di Belady** (**Belady's Anomaly**): fenomeno paradossale secondo cui, per certi algoritmi di sostituzione (tra cui FIFO), la frequenza di page fault **aumenta** all'aumento del numero di frame fisici assegnati al processo.
-  - *Esempio provato di Belady*: considerata la stringa di riferimento \\(1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5\\):
-    - Con \\(3\\) frame fisici \\(\implies\\) \\(9\\) page fault.
-    - Con \\(4\\) frame fisici \\(\implies\\) \\(10\\) page fault (l'anomalia si manifesta).
+  - *Esempio provato di Belady*: considerata la stringa di riferimento $1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5$:
+    - Con $3$ frame fisici $\implies$ $9$ page fault.
+    - Con $4$ frame fisici $\implies$ $10$ page fault (l'anomalia si manifesta).
 
 ```
 Traccia d'esecuzione FIFO (3 frame) per 7, 0, 1, 2, 0, 3...
@@ -216,32 +212,32 @@ Fault:  *  *  *  *     *     *               *     *        *           (Totale:
 #### 3. LRU (Least Recently Used)
 - **Scopo/Funzionamento**: approssima l'algoritmo ottimale basandosi sulla località temporale: sostituisce la pagina che non è stata utilizzata da più tempo rispetto all'istante attuale.
 - **Simulazione sulla stringa**: con 3 frame produce **12 page fault**.
-- **Proprietà**: appartiene alla classe degli **algoritmi a pila** (*stack algorithms*), per i quali si dimostra che l'insieme di pagine presenti in memoria con \\(n\\) frame è sempre un sottoinsieme di quelle presenti con \\(n+1\\) frame; pertanto **LRU non soffre mai dell'anomalia di Belady**.
+- **Proprietà**: appartiene alla classe degli **algoritmi a pila** (*stack algorithms*), per i quali si dimostra che l'insieme di pagine presenti in memoria con $n$ frame è sempre un sottoinsieme di quelle presenti con $n+1$ frame; pertanto **LRU non soffre mai dell'anomalia di Belady**.
 - **Implementazioni Hardware**:
-  1. **Contatori** (*counters*): ogni voce della tabella delle pagine ha un registro logico temporale. La CPU aggiorna il contatore copiando il valore del clock di sistema a ogni accesso. La sostituzione richiede una ricerca lineare \\(O(N)\\) nella tabella per individuare il valore minimo.
-  2. **Pila/Stack** (*stack*): si mantiene una lista doppiamente concatenata di numeri di pagina. Ogni volta che si accede a una pagina, essa viene estratta dalla sua posizione e spostata in cima alla pila. Non occorre alcuna ricerca per la sostituzione: la pagina in fondo alla pila è la vittima LRU (\\(O(1)\\)). Ogni aggiornamento richiede la modifica di 6 puntatori.
+  1. **Contatori** (*counters*): ogni voce della tabella delle pagine ha un registro logico temporale. La CPU aggiorna il contatore copiando il valore del clock di sistema a ogni accesso. La sostituzione richiede una ricerca lineare $O(N)$ nella tabella per individuare il valore minimo.
+  2. **Pila/Stack** (*stack*): si mantiene una lista doppiamente concatenata di numeri di pagina. Ogni volta che si accede a una pagina, essa viene estratta dalla sua posizione e spostata in cima alla pila. Non occorre alcuna ricerca per la sostituzione: la pagina in fondo alla pila è la vittima LRU ($O(1)$). Ogni aggiornamento richiede la modifica di 6 puntatori.
 
 ---
 
 #### 4. Algoritmi di Approssimazione di LRU (*LRU Approximation*)
 Poiché le implementazioni hardware di LRU puro risultano complesse e onerose in frequenti context switch, si ricorre a tecniche di approssimazione basate su hardware semplificato.
 
-- **Bit di Riferimento** (*Reference Bit*): l'hardware fornisce 1 bit per ogni pagina, inizialmente impostato a \\(0\\). Quando si accede alla pagina, la CPU imposta il bit a \\(1\\).
+- **Bit di Riferimento** (*Reference Bit*): l'hardware fornisce 1 bit per ogni pagina, inizialmente impostato a $0$. Quando si accede alla pagina, la CPU imposta il bit a $1$.
 
 ##### A. Algoritmo a Seconda Chance / Orologio (*Second-Chance / Clock Algorithm*)
 - **Funzionamento passo per passo**: le pagine risiedono in una coda circolare gestita da un puntatore (*lancetta dell'orologio*).
   1. Quando serve un frame, si esamina la pagina indicata dal puntatore.
-  2. Se il bit di riferimento è \\(0\\), la pagina viene selezionata come vittima e sostituita.
-  3. Se il bit di riferimento è \\(1\\), alla pagina viene concessa una **seconda chance**: il suo bit viene azzerato (\\(1 \to 0\\)), il puntatore avanza alla pagina successiva della coda circolare e il processo si ripete.
-  - *Caso limite*: se tutti i bit sono a \\(1\\), la lancetta compie un intero giro azzerando tutti i bit e riducendosi ad una sostituzione strettamente FIFO.
+  2. Se il bit di riferimento è $0$, la pagina viene selezionata come vittima e sostituita.
+  3. Se il bit di riferimento è $1$, alla pagina viene concessa una **seconda chance**: il suo bit viene azzerato ($1 \to 0$), il puntatore avanza alla pagina successiva della coda circolare e il processo si ripete.
+  - *Caso limite*: se tutti i bit sono a $1$, la lancetta compie un intero giro azzerando tutti i bit e riducendosi ad una sostituzione strettamente FIFO.
 
 ##### B. Algoritmo a Seconda Chance Migliorato (*Enhanced Second-Chance Algorithm*)
-Combina il **bit di riferimento** (\\(r\\)) e il **bit di modifica/dirty** (\\(m\\)) formando una coppia ordinata \\((r, m)\\) e suddividendo le pagine in quattro classi di priorità di sostituzione:
+Combina il **bit di riferimento** ($r$) e il **bit di modifica/dirty** ($m$) formando una coppia ordinata $(r, m)$ e suddividendo le pagine in quattro classi di priorità di sostituzione:
 
-1. **Classe \\((0, 0)\\)**: *non usata recentemente, non modificata* \\(\implies\\) **Migliore vittima** (nessun I/O richiesto).
-2. **Classe \\((0, 1)\\)**: *non usata recentemente, modificata* \\(\implies\\) Scelta secondaria (richiede scrittura su disco prima della sostituzione).
-3. **Classe \\((1, 0)\\)**: *usata recentemente, pulita* \\(\implies\\) Probabile riutilizzo a breve.
-4. **Classe \\((1, 1)\\)**: *usata recentemente, modificata* \\(\implies\\) Peggiore vittima.
+1. **Classe $(0, 0)$**: *non usata recentemente, non modificata* $\implies$ **Migliore vittima** (nessun I/O richiesto).
+2. **Classe $(0, 1)$**: *non usata recentemente, modificata* $\implies$ Scelta secondaria (richiede scrittura su disco prima della sostituzione).
+3. **Classe $(1, 0)$**: *usata recentemente, pulita* $\implies$ Probabile riutilizzo a breve.
+4. **Classe $(1, 1)$**: *usata recentemente, modificata* $\implies$ Peggiore vittima.
 
 Il sistema esegue scansionando la coda circolare analogamente al Clock, selezionando la prima pagina incontrata appartenente alla classe non vuota di livello più basso.
 
@@ -267,8 +263,8 @@ Mantenimento di un pool fisso di frame liberi gestiti in background. Quando si v
 | **FIFO** | Pagina residente da più tempo | **Sì** (presente) | Minima (gestione coda) | Scarsa |
 | **Ottimale (OPT)** | Pagina non usata per il tempo più lungo nel futuro | **No** (assente) | Impossibile (teorico) | Ottima (massima teorica) |
 | **LRU** | Pagina non usata da più tempo nel passato | **No** (algoritmo a pila) | Elevata (hardware o pila) | Elevata |
-| **Second Chance (Clock)** | Primo frame con bit di riferimento \\(= 0\\) in coda circolare | **Sì** (comportamento FIFO nel caso peggiore) | Bassa (1 bit di riferimento) | Buona (approssima LRU) |
-| **Enhanced Second Chance** | Classe \\((r, m)\\) di livello più basso | **Sì** | Bassa (2 bit: \\(r\\) e \\(m\\)) | Ottima approssimazione reale |
+| **Second Chance (Clock)** | Primo frame con bit di riferimento $= 0$ in coda circolare | **Sì** (comportamento FIFO nel caso peggiore) | Bassa (1 bit di riferimento) | Buona (approssima LRU) |
+| **Enhanced Second Chance** | Classe $(r, m)$ di livello più basso | **Sì** | Bassa (2 bit: $r$ e $m$) | Ottima approssimazione reale |
 | **LFU / MFU** | Frequenza totale di accessi minima/massima | **Sì** | Media (contatori) | Scarsa nei cambi di fase |
 
 ---
@@ -279,27 +275,27 @@ Mantenimento di un pool fisso di frame liberi gestiti in background. Quando si v
 Esiste un numero minimo di frame fisici allocabili a ciascun processo, dettato dall'architettura dell'insieme delle istruzioni (ISA) del processore. Ad esempio, se un'istruzione di macchina necessita di due operandi in memoria posti su pagine diverse oltre alla pagina dell'istruzione stessa, il sistema deve garantire un minimo di 3 frame simultanei.
 
 ### Algoritmi di Allocazione Fissa (*Fixed Allocation*)
-Dato un numero totale di \\(m\\) frame fisici liberi e \\(n\\) processi nell'ambiente di esecuzione:
+Dato un numero totale di $m$ frame fisici liberi e $n$ processi nell'ambiente di esecuzione:
 
 1. **Allocazione Uguale** (*Equal Allocation*):
    Ogni processo riceve una quota identica pari a:
-   \\[a_i = \frac{m}{n}\\]
+   $$a_i = \frac{m}{n}$$
    I frame rimanenti vengono mantenuti nel pool di buffer liberi.
 
 2. **Allocazione Proporzionale** (*Proportional Allocation*):
    Distribuisce i frame in proporzione alla dimensione logica del processo.
 
-\\[\text{Formula: } a_i = \frac{s_i}{S} \times m\\]
+$$\text{Formula: } a_i = \frac{s_i}{S} \times m$$
 
 **Simboli:**
-- \\(s_i\\): dimensione dello spazio di indirizzamento logico del processo \\(p_i\\).
-- \\(S = \sum s_i\\): somma complessiva delle dimensioni logiche di tutti i processi.
-- \\(m\\): numero totale dei frame disponibili in memoria fisica.
-- \\(a_i\\): numero di frame allocati al processo \\(p_i\\).
+- $s_i$: dimensione dello spazio di indirizzamento logico del processo $p_i$.
+- $S = \sum s_i$: somma complessiva delle dimensioni logiche di tutti i processi.
+- $m$: numero totale dei frame disponibili in memoria fisica.
+- $a_i$: numero di frame allocati al processo $p_i$.
 
-*Esempio dal testo:* con \\(m = 64\\) frame liberi, un processo \\(p_1\\) con \\(s_1 = 10\\) e un processo \\(p_2\\) con \\(s_2 = 127\\) (\\(S = 137\\)):
-- \\(a_1 = \frac{10}{137} \times 64 \approx 4\\) frame.
-- \\(a_2 = \frac{127}{137} \times 64 \approx 57\\) frame.
+*Esempio dal testo:* con $m = 64$ frame liberi, un processo $p_1$ con $s_1 = 10$ e un processo $p_2$ con $s_2 = 127$ ($S = 137$):
+- $a_1 = \frac{10}{137} \times 64 \approx 4$ frame.
+- $a_2 = \frac{127}{137} \times 64 \approx 57$ frame.
 
 ---
 
@@ -367,14 +363,14 @@ Evoluzione del Working Set nel tempo:
 ```
 
 #### Definizioni Formali e Formule
-- **Finestra del working-set** (\\(\Delta\\), *working-set window*): parametro fisso espresso come numero costante di riferimenti a pagina più recenti.
-- **Working-set del processo \\(P_i\\)** (\\(WSS_i\\), *Working-Set Size*): l'insieme delle pagine distinte参照ate dal processo \\(P_i\\) all'interno dell'ultima finestra temporale \\(\Delta\\).
+- **Finestra del working-set** ($\Delta$, *working-set window*): parametro fisso espresso come numero costante di riferimenti a pagina più recenti.
+- **Working-set del processo $P_i$** ($WSS_i$, *Working-Set Size*): l'insieme delle pagine distinte referenziate dal processo $P_i$ all'interno dell'ultima finestra temporale $\Delta$.
 
-\\[\text{Domanda Totale di Frame: } D = \sum_{i} WSS_i\\]
+$$\text{Domanda Totale di Frame: } D = \sum_{i} WSS_i$$
 
 **Gestione del Thrashing:**
-- Se \\(D > m\\) (dove \\(m\\) è il totale dei frame fisici disponibili), la memoria è insufficiente e si verificherà thrashing.
-- **Strategia dell'OS**: se \\(D > m\\), il sistema sospende (*swaps out*) un intero processo, ne libera tutti i frame assegnandoli ai processi con working-set incompleti.
+- Se $D > m$ (dove $m$ è il totale dei frame fisici disponibili), la memoria è insufficiente e si verificherà thrashing.
+- **Strategia dell'OS**: se $D > m$, il sistema sospende (*swaps out*) un intero processo, ne libera tutti i frame assegnandoli ai processi con working-set incompleti.
 
 ---
 
@@ -404,7 +400,7 @@ Page Fault
 
 ## 10.7 File Mappati in Memoria (*Memory-Mapped Files*)
 
-### Scopo e Meccanismo \\(mmap\\)
+### Scopo e Meccanismo $mmap$
 La mappatura dei file in memoria (*memory-mapping*) consente di trattare l'I/O su file alla stregua di ordinari accessi alla memoria RAM. Utilizzando la system call `mmap()`, un blocco di file su disco viene associato direttamente a una porzione dello spazio di indirizzamento logico del processo.
 
 ### Operatività e Vantaggi
@@ -424,7 +420,7 @@ La memoria destinata al kernel viene allocata da un pool libero distinto da quel
 
 ### 1. Sistema Buddy (*Buddy System*)
 
-- **Scopo**: allocatore che soddisfa richieste di memoria fisicamente contigua tramite blocchi di dimensione pari a potenze di 2 (\\(2^k\\)).
+- **Scopo**: allocatore che soddisfa richieste di memoria fisicamente contigua tramite blocchi di dimensione pari a potenze di 2 ($2^k$).
 - **Funzionamento passo per passo**:
   1. Le allocazioni vengono arrotondate per eccesso alla più vicina potenza di 2.
   2. Se non è disponibile un blocco della dimensione richiesta, un blocco libero di dimensione superiore viene diviso in due metà identiche chiamate **buddy** (*gemelli*).
@@ -449,7 +445,7 @@ Allocatore Buddy (Esempio 256 KB per richiesta di 21 KB -> arrotondata a 32 KB):
         +---------+---------+
 ```
 
-- **Vantaggi**: il ricompatta (*coalescing*) dei blocchi *buddy* contigui è istantaneo (\\(O(1)\\)).
+- **Vantaggi**: il ricompatta (*coalescing*) dei blocchi *buddy* contigui è istantaneo ($O(1)$).
 - **Svantaggi**: causa **frammentazione interna** (*internal fragmentation*) consistente (es. una richiesta di 33 KB richiede l'allocazione di un blocco di 64 KB, sprecando 31 KB).
 
 ---
@@ -493,7 +489,7 @@ Allocatore Buddy (Esempio 256 KB per richiesta di 21 KB -> arrotondata a 32 KB):
 
 | Caratteristica | Sistema Buddy (*Buddy System*) | Allocatore Slab (*Slab Allocator*) |
 | :--- | :--- | :--- |
-| **Unità di Allocazione** | Potenze di 2 (\\(2^k\\) pagine) | Oggetti kernel di dimensione fissa |
+| **Unità di Allocazione** | Potenze di 2 ($2^k$ pagine) | Oggetti kernel di dimensione fissa |
 | **Frammentazione Interna** | Elevata | Assente (oggetti adattati esattamente alla dimensione) |
 | **Contiguità Fisica** | Sempre contigua (potenze di 2) | Contigua per slab |
 | **Coalescing / Ricompattamento** | Rapido mediante *buddy* adiacenti | Non necessario (riutilizzo di istanze pre-allocate) |
@@ -504,28 +500,28 @@ Allocatore Buddy (Esempio 256 KB per richiesta di 21 KB -> arrotondata a 32 KB):
 ## 10.9 Altre Considerazioni (*Other Considerations*)
 
 ### Prepaginazione (*Prepaging*)
-La **prepaginazione** (*prepaging*) è la tecnica progettata per limitare l'elevato numero di page fault iniziali che si registrano all'avvio o al ripristino di un processo da sospensione. Il sistema operativo alloca e carica simultaneamente in memoria la pagina richiesta e un insieme di pagine adiacenti probabili, prima che vengano参照ate.
+La **prepaginazione** (*prepaging*) è la tecnica progettata per limitare l'elevato numero di page fault iniziali che si registrano all'avvio o al ripristino di un processo da sospensione. Il sistema operativo alloca e carica simultaneamente in memoria la pagina richiesta e un insieme di pagine adiacenti probabili, prima che vengano referenziate.
 
 ### Dimensione della Pagina (*Page Size*)
-I progettisti hardware e OS valutano molteplici fattori nel determinare la dimensione della pagina (da \\(2^{12} = 4096 \text{ byte}\\) a \\(2^{22} \text{ byte}\\)):
+I progettisti hardware e OS valutano molteplici fattori nel determinare la dimensione della pagina (da $2^{12} = 4096 \text{ byte}$ a $2^{22} \text{ byte}$):
 - *Pagine Piccole*: riducono la frammentazione interna, ma aumentano drammaticamente la dimensione delle tabelle delle pagine.
 - *Pagine Grandi*: riducono la dimensione delle tabelle delle pagine e l'overhead di I/O su disco, ma aumentano la frammentazione interna.
 
 ### Portata del TLB (*TLB Reach*)
 La **portata del TLB** (**TLB Reach**) misura la quantità totale di memoria virtuale accessibile direttamente attraverso le voci memorizzate nel Translation Lookaside Buffer.
 
-\\[\text{TLB Reach} = (\text{Dimensione del TLB}) \times (\text{Dimensione della Pagina})\\]
+$$\text{TLB Reach} = (\text{Dimensione del TLB}) \times (\text{Dimensione della Pagina})$$
 
 Se il working-set di un processo supera la portata del TLB, si verificano frequenti interruzioni per **miss del TLB**. Per ovviare a questo problema, i moderni sistemi operativi supportano **dimensioni di pagina multiple** (es. pagine standard da 4 KB e *Huge Pages* da 2 MB o 1 GB).
 
 ### Tabella delle Pagine Invertita (*Inverted Page Table*)
-Riduce drasticamente lo spazio occupato memorizzando una sola voce per ogni frame fisico reale della RAM, anziché una voce per ogni pagina logica del processo. Ogni voce traccia la coppia \\(\langle \text{process-id}, \text{page-number} \rangle\\).
+Riduce drasticamente lo spazio occupato memorizzando una sola voce per ogni frame fisico reale della RAM, anziché una voce per ogni pagina logica del processo. Ogni voce traccia la coppia $\langle \text{process-id}, \text{page-number} \rangle$.
 
 ### Struttura del Programma (*Program Structure*)
 La disposizione dei dati e l'ordine di scansione dei vettori determinano drasticamente le prestazioni.
-*Esempio*: considerata una matrice \\(A\\) memorizzata per righe:
+*Esempio*: considerata una matrice $A$ memorizzata per righe:
 - La scansione *per righe* genera un numero minimo di page fault.
-- La scansione *per colonne* salta da una pagina all'altra ad ogni iterazione, causando fino a \\(1024 \times 1024\\) page fault.
+- La scansione *per colonne* salta da una pagina all'altra ad ogni iterazione, causando fino a $1024 \times 1024$ page fault.
 
 ### Interblocco di I/O e Blocco delle Pagine (*I/O Interlock / Page Locking*)
 Quando una pagina partecipa ad una spedizione I/O gestita da un dispositivo DMA, non deve mai essere selezionata come vittima di rimpiazzo e scambiata su disco. Per evitare questo, si applica un **blocco della pagina** (*page locking* o *pinning*), impostando un bit di blocco (**lock bit**) che impedisce temporaneamente la sostituzione.
@@ -544,17 +540,17 @@ Quando una pagina partecipa ad una spedizione I/O gestita da un dispositivo DMA,
 
 ## A) Concetti Chiave
 1. **Memoria Virtuale**: separazione dello spazio logico dalla memoria fisica per eseguire programmi più grandi della RAM fisica.
-2. **Paginazione su Richiesta**: caricamento di una pagina in RAM unicamente quando viene参照ata durante l'esecuzione.
-3. **Page Fault**: eccezione hardware generata dall'accesso a una pagina non presente in RAM (\\(bit = i\\)).
-4. **Effective Access Time (EAT)**: misura delle prestazioni medie di memoria in funzione della probabilità \\(p\\) di page fault.
+2. **Paginazione su Richiesta**: caricamento di una pagina in RAM unicamente quando viene referenziata durante l'esecuzione.
+3. **Page Fault**: eccezione hardware generata dall'accesso a una pagina non presente in RAM ($bit = i$).
+4. **Effective Access Time (EAT)**: misura delle prestazioni medie di memoria in funzione della probabilità $p$ di page fault.
 5. **Copy-on-Write (COW)**: condivisione in sola lettura delle pagine tra padre e figlio fino alla prima operazione di scrittura.
 6. **Bit Dirty / Modify Bit**: registro che indica se una pagina in RAM è stata modificata e necessita di scrittura su disco.
 7. **Anomalia di Belady**: aumento paradossale dei page fault all'aumentare dei frame disponibili (presente in FIFO).
 8. **Algoritmo LRU**: sostituzione basata sul passato recente, esente da anomalia di Belady poiché algoritmo a pila.
 9. **Algoritmo Clock**: approssimazione circolare di LRU basata su bit di riferimento ed eventuale seconda chance.
-10. **Allocazione Proporzionale**: distribuzione dei frame fisici basata sulla dimensione relativa dei processi (\\(a_i = \frac{s_i}{S} \times m\\)).
+10. **Allocazione Proporzionale**: distribuzione dei frame fisici basata sulla dimensione relativa dei processi ($a_i = \frac{s_i}{S} \times m$).
 11. **Thrashing**: paralisi del sistema causa un'eccessiva attività di swapping dovuta a carenza di frame.
-12. **Working-Set Model**: prevenzione del thrashing basata sul principio di località e sulla finestra temporale \\(\Delta\\).
+12. **Working-Set Model**: prevenzione del thrashing basata sul principio di località e sulla finestra temporale $\Delta$.
 13. **Page-Fault Frequency (PFF)**: controllo del thrashing basato su soglie superiori ed inferiori di page fault.
 14. **Buddy System**: allocatore kernel per potenze di 2 con scomposizione e ricompattamento (*coalescing*).
 15. **Slab Allocator**: allocatore kernel privo di frammentazione interna strutturato in cache di oggetti fissi.
@@ -584,7 +580,7 @@ Quando una pagina partecipa ad una spedizione I/O gestita da un dispositivo DMA,
 ### Esercizi Tipo (senza soluzione)
 
 #### Esercizio 1: Calcolo EAT e Tasso Massimo di Page Fault
-Un sistema adotta la paginazione su richiesta con un tempo di accesso alla memoria fisica $ma = 100 \text{ ns}$. La gestione di un page fault richiede $8 \text{ ms}$ se la pagina vittima è pulita, e $20 \text{ ms}$ se la pagina è modificata (\\(dirty bit = 1\\)). Sapendo che la pagina sostituita risulta modificata nel $70\%$ dei casi, si calcoli il tasso massimo tollerabile di page fault $p$ affinché il tempo di accesso effettivo (EAT) non superi $200 \text{ ns}$.
+Un sistema adotta la paginazione su richiesta con un tempo di accesso alla memoria fisica $ma = 100 \text{ ns}$. La gestione di un page fault richiede $8 \text{ ms}$ se la pagina vittima è pulita, e $20 \text{ ms}$ se la pagina è modificata ($dirty bit = 1$). Sapendo che la pagina sostituita risulta modificata nel $70\%$ dei casi, si calcoli il tasso massimo tollerabile di page fault $p$ affinché il tempo di accesso effettivo (EAT) non superi $200 \text{ ns}$.
 
 #### Esercizio 2: Tracciamento degli Algoritmi di Sostituzione Pagine
 Data la seguente stringa di riferimento ai numeri di pagina:
