@@ -1,0 +1,22 @@
+
+services:
+#server
+  ns7s:
+    privileged: true
+    container_name: ns7s
+    hostname: ns7s
+    image: retilab/ubuntu-ns
+    ports:
+      - "8171:81"
+    volumes:
+      - '/home/andrew/RETI2627/:/var/www/html'
+
+
+#client 
+  ns7c:
+    container_name: ns7c
+    hostname: ns7c
+    image: retilab/ubuntu-ns
+    volumes:
+      - '/home/andrew/RETI2627/:/var/www/html'
+

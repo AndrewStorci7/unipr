@@ -1,0 +1,34 @@
+networks:
+  bridge6:
+    name: bridge6
+    driver: bridge
+    enable_ipv6: true
+    ipam:
+      config:
+       - subnet: 2001:760::/112
+
+services:
+  ns6s:
+    container_name: ns6s
+    hostname: ns6s
+    image: retilab/ubuntu-ns
+    networks:
+      bridge6:
+    ports:
+      - "9000:9000"
+      - "9000:9000/udp"
+      - "8000:80"
+    volumes:
+      - '/home/andrew/RETI2627:/var/www/html'
+
+  ns6c:
+    container_name: ns6c
+    hostname: ns6c
+    image: retilab/ubuntu-ns
+    networks:
+      bridge6:
+    volumes:
+      - '/home/andrew/RETI2627:/var/www/html'
+
+#    In caso di host linux o Mac sostituire il volume. Esempio:
+#    - /home/ubuntu/RETI2627/:/var/www/html
