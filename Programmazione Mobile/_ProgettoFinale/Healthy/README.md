@@ -2,6 +2,10 @@
 
 > Andrea Storci - 348254
 
+##### Link utili
+
+- [**Miro**](https://miro.com/app/board/uXjVEBbxq6c=/): per gestione del workflow
+
 #### Pre-requisiti
 
 Sviluppo di un app Android con **Android Studio** (ambiente di sviluppo), **Kotlin** (linguaggio principale per il frontend) e **Python** (linguaggio usato per il backend).
